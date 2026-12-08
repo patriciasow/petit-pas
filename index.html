@@ -410,7 +410,7 @@ details.howto[open] summary{margin-bottom:4px}
   html.authed:not(.mq) .home-head{padding-top:30px}
   html.authed:not(.mq) .home-head>.row:first-child{display:none}
   html.authed:not(.mq) .home-head h1{font-size:2.1rem!important}
-  html.authed:not(.mq) .topbar .lang,html.authed:not(.mq) .topbar .netchip{display:none}
+  html.authed:not(.mq) .topbar .ctl,html.authed:not(.mq) .topbar .lang,html.authed:not(.mq) .topbar .netchip{display:none}
   html.authed:not(.mq) .scroller{margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible}
   html.authed:not(.mq) .chip{min-height:46px}
   html.authed:not(.mq) .btn{width:auto;min-width:220px;max-width:100%;align-self:flex-start;padding:0 28px}
@@ -428,7 +428,7 @@ details.howto[open] summary{margin-bottom:4px}
   html.authed:not(.mq) .netbar{padding-left:clamp(24px,4vw,64px);padding-right:clamp(24px,4vw,64px)}
 
   /* écrans de saisie et de lecture : colonne centrale */
-  html.authed:not(.mq) #screen:is([data-route=content],[data-route=ask],[data-route=measure],[data-route=appointment],[data-route=add-child],[data-route=consent],[data-route=child],[data-route=reminders],[data-route=notif],[data-route=language],[data-route=forgot],[data-route=activity]) .page{max-width:780px}
+  html.authed:not(.mq) #screen:is([data-route=content],[data-route=ask],[data-route=carnet],[data-route=measure],[data-route=appointment],[data-route=add-child],[data-route=consent],[data-route=child],[data-route=reminders],[data-route=notif],[data-route=language],[data-route=forgot],[data-route=activity]) .page{max-width:780px}
   html.authed:not(.mq) #screen[data-route=content] .page{max-width:840px}
 
   /* écrans « tableau » : cartes en colonnes */
@@ -463,6 +463,23 @@ details.howto[open] summary{margin-bottom:4px}
   html:not(.mq):not(.authed) .side{display:none}
   html:not(.mq):not(.authed) .phone{flex:0 1 520px;height:min(100%,920px);border-radius:36px;box-shadow:0 34px 60px -24px rgba(10,40,38,.5)}
 }
+/* ---------- Thème, audio, carnet ---------- */
+.ctl{display:inline-flex;align-items:center;gap:6px;flex:none}
+.themebtn{width:40px;height:40px;border-radius:50%;flex:none}
+.themebtn .ic{width:1.25rem;height:1.25rem}
+.speakbtn{align-self:flex-start;gap:8px}
+.speakbtn.on{background:var(--primary);color:var(--on-primary)}
+.themeseg{display:flex;gap:8px;flex-wrap:wrap}
+.themeseg .chip{flex:1 1 90px;justify-content:center}
+.mini-check .grow{flex:1;min-width:0}
+.svc-map{display:flex;flex-direction:column;gap:8px}
+.microw{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--primary-soft)}
+.micbtn{flex:none;width:68px;height:68px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);box-shadow:0 6px 16px rgba(7,75,64,.3)}
+.micbtn .ic{width:30px;height:30px}
+.micbtn.on{background:var(--danger);animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 14px rgba(179,38,30,0)}}
+#mic-status{display:block}
+#mic-status.bad{color:var(--coral-ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -547,6 +564,12 @@ const LOG = []; const log = evt => { LOG.push({ t: Date.now(), evt }); if (LOG.l
 
 /* ---------- Icônes ---------- */
 const IC = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
   shapes: '<rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="17" cy="7" r="4"/><path d="M7 14l4.5 7h-9z"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
@@ -703,20 +726,28 @@ const ACTIVITIES = [
   { id: "a15", age: "48-72", title: "Mon prénom en lettres", min: 10, mat: "bâton, ardoise ou papier", desc: "Écrivez son prénom et reconnaissez les lettres autour de vous.", steps: ["Écrivez son prénom en grandes lettres.", "Montrez chaque lettre et dites son nom.", "Cherchez ces lettres sur un panneau ou un emballage."], why: "Éveille à la lecture et à l'écriture." },
 ];
 
-/* HealthService : démonstration uniquement — verified:false, jamais de vrai numéro */
+/* HealthService : établissements réels, cités par une source publique. Aucun numéro n'est inventé :
+   un numéro n'apparaît que s'il vient d'une source (marquée « non vérifié ») ; sinon « renseignez-vous avant de vous déplacer ». */
+const SRC_D = "2026-12-08";
 const SERVICES = [
-  { id: "s1", cat: "centre", name: "Centre de santé Espoir", type: "Centre de santé", location: "Lomé · quartier Tokoin", phone: "+228 00 00 00 01", openingHours: "Lun–Sam · 7h30–17h00", services: ["Consultations", "Vaccination", "Pesée des enfants"], verified: false, lastVerifiedAt: null },
-  { id: "s2", cat: "centre", name: "Centre de santé Les Palmiers", type: "Centre de santé", location: "Lomé · Agoè", phone: "+228 00 00 00 02", openingHours: "Lun–Ven · 8h00–16h30", services: ["Consultations", "Suivi des nourrissons"], verified: false, lastVerifiedAt: null },
-  { id: "s3", cat: "centre", name: "Centre de santé Horizon", type: "Centre de santé", location: "Kara · centre-ville", phone: "+228 00 00 00 03", openingHours: "Lun–Sam · 7h30–17h00", services: ["Consultations", "Vaccination"], verified: false, lastVerifiedAt: null },
-  { id: "s4", cat: "centre", name: "Centre de santé Soleil Levant", type: "Centre de santé", location: "Sokodé · quartier Kpangalam", phone: "+228 00 00 00 04", openingHours: "Lun–Ven · 8h00–16h00", services: ["Consultations", "Pesée des enfants"], verified: false, lastVerifiedAt: null },
-  { id: "s5", cat: "pharmacie", name: "Pharmacie Étoile du Matin", type: "Pharmacie", location: "Lomé · quartier Bè", phone: "+228 00 00 00 05", openingHours: "Lun–Sam · 8h00–20h00", services: ["Médicaments", "Conseils de base"], verified: false, lastVerifiedAt: null },
-  { id: "s6", cat: "pharmacie", name: "Pharmacie du Marché", type: "Pharmacie", location: "Lomé · Adidogomé", phone: "+228 00 00 00 06", openingHours: "Tous les jours · 7h30–21h00", services: ["Médicaments"], verified: false, lastVerifiedAt: null },
-  { id: "s7", cat: "pharmacie", name: "Pharmacie de garde Union", type: "Pharmacie", location: "Kara · centre-ville", phone: "+228 00 00 00 07", openingHours: "Selon le tour de garde — à vérifier", services: ["Médicaments", "Garde"], verified: false, lastVerifiedAt: null },
-  { id: "s8", cat: "pediatre", name: "Cabinet de pédiatrie Arc-en-ciel", type: "Pédiatrie", location: "Lomé · quartier Tokoin", phone: "+228 00 00 00 08", openingHours: "Lun–Ven · 9h00–17h00 · sur rendez-vous", services: ["Consultations enfants", "Suivi des prématurés"], verified: false, lastVerifiedAt: null },
-  { id: "s9", cat: "pediatre", name: "Clinique pédiatrique Petits Anges", type: "Pédiatrie", location: "Lomé · Nyékonakpoè", phone: "+228 00 00 00 09", openingHours: "Lun–Sam · 8h00–18h00", services: ["Consultations enfants", "Vaccination"], verified: false, lastVerifiedAt: null },
-  { id: "s10", cat: "pediatre", name: "Cabinet de pédiatrie Baobab", type: "Pédiatrie", location: "Kara · quartier Kpéwa", phone: "+228 00 00 00 10", openingHours: "Lun–Ven · 9h00–16h00 · sur rendez-vous", services: ["Consultations enfants"], verified: false, lastVerifiedAt: null },
-  { id: "s11", cat: "urgence", name: "Urgences pédiatriques — hôpital de démonstration", type: "Urgences", location: "Lomé · centre", phone: "+228 00 00 00 11", openingHours: "24h/24 · 7j/7", services: ["Urgences enfants"], verified: false, lastVerifiedAt: null },
-  { id: "s12", cat: "urgence", name: "Service d'urgences — hôpital de démonstration", type: "Urgences", location: "Kara · centre", phone: "+228 00 00 00 12", openingHours: "24h/24 · 7j/7", services: ["Urgences générales"], verified: false, lastVerifiedAt: null },
+  { id: "s1", cat: "centre", name: "CHU Campus", type: "Centre hospitalier universitaire", location: "Lomé", phone: "", openingHours: "", services: ["Hôpital universitaire", "Chirurgie pédiatrique"], verified: false, lastVerifiedAt: null,
+    source: { label: "Koaci : Smile Train dote le CHU Campus d'un bloc de chirurgie pédiatrique", url: "https://www.koaci.com/article/2023/08/31/togo/sante/togo-smile-train-dote-le-chu-campus-de-lome-dun-bloc-de-chirurgie-pediatrique_171942.html", date: SRC_D },
+    note: "Numéro non publié dans la source : renseignez-vous avant de vous déplacer." },
+  { id: "s2", cat: "centre", name: "CHU Kara (Tomdè)", type: "Centre hospitalier universitaire", location: "Kara", phone: "", openingHours: "", services: ["Hôpital universitaire"], verified: false, lastVerifiedAt: null,
+    source: { label: "AllAfrica : modernisation du CHU de Kara", url: "https://fr.allafrica.com/stories/202402220097.html", date: SRC_D },
+    note: "Numéro non publié dans la source : renseignez-vous avant de vous déplacer." },
+  { id: "s3", cat: "centre", name: "CHR Kara", type: "Centre hospitalier régional", location: "Kara · route Kara-Kétao, près du CEG Tomdé", phone: "+228 26 60 02 50", openingHours: "24h/24 (selon l'annuaire)", services: ["Hôpital régional"], verified: false, lastVerifiedAt: null,
+    source: { label: "Annuaire GoAfrica : CHR Kara", url: "https://www.goafricaonline.com/tg/296222-chr-kara-hopitaux-togo", date: SRC_D },
+    note: "Numéro tiré d'un annuaire en ligne (autre numéro publié : +228 91 77 16 18). Non vérifié : confirmez avant de vous y fier." },
+  { id: "s4", cat: "urgence", name: "CHU Sylvanus Olympio · urgences", type: "Urgences", location: "Lomé", phone: "", openingHours: "", services: ["Urgences"], verified: false, lastVerifiedAt: null,
+    source: { label: "PNUD : rénovation du service des urgences du CHU SO", url: "https://www.undp.org/fr/togo/actualites/togo-le-pnud-renove-le-service-des-urgences-du-chu-so", date: SRC_D },
+    note: "Numéro non publié dans la source. En urgence, rendez-vous sur place ou appelez le 118." },
+  { id: "s5", cat: "pediatre", name: "CHU Sylvanus Olympio · unité des enfants brûlés", type: "Pédiatrie", location: "Lomé", phone: "", openingHours: "", services: ["Enfants brûlés"], verified: false, lastVerifiedAt: null,
+    source: { label: "OMS Afrique : l'unité enfants brûlés du CHU de Lomé fonctionnelle", url: "https://afro.who.int/node/6157", date: SRC_D },
+    note: "Numéro non publié dans la source : renseignez-vous avant de vous déplacer." },
+  { id: "s6", cat: "pediatre", name: "CHU Campus · chirurgie pédiatrique", type: "Pédiatrie", location: "Lomé", phone: "", openingHours: "", services: ["Chirurgie pédiatrique"], verified: false, lastVerifiedAt: null,
+    source: { label: "Koaci : bloc de chirurgie pédiatrique du CHU Campus", url: "https://www.koaci.com/article/2023/08/31/togo/sante/togo-smile-train-dote-le-chu-campus-de-lome-dun-bloc-de-chirurgie-pediatrique_171942.html", date: SRC_D },
+    note: "Numéro non publié dans la source : renseignez-vous avant de vous déplacer." },
   /* Crèches : uniquement des structures citées par une source publique (verified:false tant que personne ne les a contactées). */
   { id: "s13", cat: "creche", name: "Crèche et garderie associative ChouCoeur", type: "Crèche associative", location: "Lomé · Nukafu", phone: "", openingHours: "", ages: "", services: [], verified: false, lastVerifiedAt: null,
     source: { label: "EmploiTogo (offre d'emploi de la crèche)", url: "https://www.emploitogo.info/la-creche-et-garderie-associative-choucoeur-recrute/", date: "2026-11-20" },
@@ -848,14 +879,12 @@ const TODAY_SRC = "2026-11-20";
 
 /* ---------- Numéros d'urgence publiés (sources non officielles : à vérifier avant déploiement) ---------- */
 const EMERGENCY = [
-  { id: "ambu", label: "Ambulances et secours (numéro vert)", number: "8200", tel: "8200", main: true, note: "Indiqué comme joignable 24h/24 par plusieurs sites. Non officiel : à vérifier.", source: { label: "Multi Assistance Togo", url: "https://multiassistancetogo.tg/" } },
-  { id: "samu", label: "SAMU Togo, Lomé", number: "+228 22 20 40 40", tel: "+22822204040", note: "Autre numéro publié : +228 90 04 28 48. Guide médical de Lomé, non officiel : à vérifier.", source: { label: "Guide médical de Lomé (iLomeCity)", url: "https://www.ilomecity.com/en/installation/healthcare-emergencies-hospitals-lome/" } },
-  { id: "abalo", label: "Ambulances privées : Secours Abalo, Lomé", number: "+228 92 63 71 08", tel: "+22892637108", note: "Annuaire en ligne, non vérifié.", source: { label: "Annuaire GoAfrica", url: "https://www.goafricaonline.com/tg/1061825-secours-abalo-ambulances-lome-togo" } },
-  { id: "pompiers", label: "Sapeurs-pompiers", number: "118", tel: "118", note: "Indiqué par les sites de voyage des gouvernements du Canada et de la France.", source: { label: "Gouvernement du Canada (conseils aux voyageurs)", url: "https://voyage.gc.ca/assistance/ambassades-consulats/togo" } },
-  { id: "police", label: "Police secours (depuis un portable)", number: "161", tel: "161", note: "117 depuis un téléphone fixe. Indiqué par les sites de voyage officiels du Canada et de la France.", source: { label: "France Diplomatie (contacts utiles)", url: "https://www.diplomatie.gouv.fr/fr/information-par-pays/togo/conseils-aux-voyageurs-contacts-utiles" } },
-  { id: "gend", label: "Gendarmerie", number: "172", tel: "172", note: "Indiqué par le site de la France Diplomatie.", source: { label: "France Diplomatie (contacts utiles)", url: "https://www.diplomatie.gouv.fr/fr/information-par-pays/togo/conseils-aux-voyageurs-contacts-utiles" } },
+  { id: "pompiers", label: "Sapeurs-pompiers (secours)", number: "118", tel: "118", main: true, note: "Numéro d'urgence cité par les sites de voyage des gouvernements du Canada et de la France. La ligne est parfois difficile à joindre : insistez ou rendez-vous aux urgences.", source: { label: "Gouvernement du Canada (conseils aux voyageurs)", url: "https://voyage.gc.ca/assistance/ambassades-consulats/togo" } },
+  { id: "police", label: "Police secours (depuis un portable)", number: "161", tel: "161", note: "117 depuis un téléphone fixe. Cité par les sites de voyage officiels du Canada et de la France.", source: { label: "France Diplomatie (contacts utiles)", url: "https://www.diplomatie.gouv.fr/fr/information-par-pays/togo/conseils-aux-voyageurs-contacts-utiles" } },
+  { id: "gend", label: "Gendarmerie", number: "172", tel: "172", note: "Cité par le site de la France Diplomatie.", source: { label: "France Diplomatie (contacts utiles)", url: "https://www.diplomatie.gouv.fr/fr/information-par-pays/togo/conseils-aux-voyageurs-contacts-utiles" } },
 ];
-const CHILD_LINE = { label: "Ligne verte de protection de l'enfant (Allô 1011)", number: "1011", tel: "1011", note: "Citée comme gratuite dans des documents officiels anciens. Non confirmée pour 2026 : à vérifier.", source: { label: "Directives nationales sur la justice pour mineurs (BICE)", url: "https://bice.org/app/uploads/2019/06/Directives-nationales-sur-la-justice-pour-mineurs.pdf" } };
+const EMERG_NOTE = "Nous n'avons pas pu confirmer de numéro d'ambulance (SAMU) pour le Togo. En cas de doute, appelez le 118 ou rendez-vous directement aux urgences d'un hôpital.";
+const CHILD_LINE = { label: "Numéro vert 1014 (ministère de la Sécurité)", number: "1014", tel: "1014", note: "Numéro gratuit, ouvert 24h/24, pour signaler un danger, une violence ou un viol. Ce n'est pas une ligne médicale.", source: { label: "Afrik.com : le 1014 et les violences sexuelles", url: "https://www.afrik.com/togo-le-1014-suffit-il-contre-les-violences-sexuelles" } };
 
 /* ---------- Services : catégorie ONG et soutien social (sources citées, sans numéros inventés) ---------- */
 SVC_CATS.push({ id: "ong", em: "🤝", label: "ONG et soutien social" });
@@ -1489,18 +1518,12 @@ Object.assign(EN.activities, {
 });
 
 Object.assign(EN.services, {
-  s1: { name: "Espoir Health Centre", type: "Health centre", location: "Lomé · Tokoin district", openingHours: "Mon–Sat · 7:30–17:00", services: ["Consultations", "Vaccination", "Child weighing"] },
-  s2: { name: "Les Palmiers Health Centre", type: "Health centre", location: "Lomé · Agoè", openingHours: "Mon–Fri · 8:00–16:30", services: ["Consultations", "Infant follow-up"] },
-  s3: { name: "Horizon Health Centre", type: "Health centre", location: "Kara · town centre", openingHours: "Mon–Sat · 7:30–17:00", services: ["Consultations", "Vaccination"] },
-  s4: { name: "Soleil Levant Health Centre", type: "Health centre", location: "Sokodé · Kpangalam district", openingHours: "Mon–Fri · 8:00–16:00", services: ["Consultations", "Child weighing"] },
-  s5: { name: "Étoile du Matin Pharmacy", type: "Pharmacy", location: "Lomé · Bè district", openingHours: "Mon–Sat · 8:00–20:00", services: ["Medicines", "Basic advice"] },
-  s6: { name: "Market Pharmacy", type: "Pharmacy", location: "Lomé · Adidogomé", openingHours: "Every day · 7:30–21:00", services: ["Medicines"] },
-  s7: { name: "Union On-call Pharmacy", type: "Pharmacy", location: "Kara · town centre", openingHours: "According to the on-call rota — to be verified", services: ["Medicines", "On-call duty"] },
-  s8: { name: "Rainbow Paediatric Practice", type: "Paediatrics", location: "Lomé · Tokoin district", openingHours: "Mon–Fri · 9:00–17:00 · by appointment", services: ["Children's consultations", "Follow-up of premature babies"] },
-  s9: { name: "Little Angels Paediatric Clinic", type: "Paediatrics", location: "Lomé · Nyékonakpoè", openingHours: "Mon–Sat · 8:00–18:00", services: ["Children's consultations", "Vaccination"] },
-  s10: { name: "Baobab Paediatric Practice", type: "Paediatrics", location: "Kara · Kpéwa district", openingHours: "Mon–Fri · 9:00–16:00 · by appointment", services: ["Children's consultations"] },
-  s11: { name: "Paediatric emergencies — demonstration hospital", type: "Emergencies", location: "Lomé · centre", openingHours: "24/7", services: ["Children's emergencies"] },
-  s12: { name: "Emergency department — demonstration hospital", type: "Emergencies", location: "Kara · centre", openingHours: "24/7", services: ["General emergencies"] },
+  s1: { name: "CHU Campus", type: "University hospital", location: "Lomé", openingHours: "", services: ["University hospital", "Paediatric surgery"], note: "Number not published in the source: check before travelling." },
+  s2: { name: "CHU Kara (Tomdè)", type: "University hospital", location: "Kara", openingHours: "", services: ["University hospital"], note: "Number not published in the source: check before travelling." },
+  s3: { name: "CHR Kara", type: "Regional hospital", location: "Kara · Kara-Kétao road, near CEG Tomdé", openingHours: "24/7 (according to the directory)", services: ["Regional hospital"], note: "Number taken from an online directory (another published number: +228 91 77 16 18). Not verified: confirm before relying on it." },
+  s4: { name: "CHU Sylvanus Olympio · emergency department", type: "Emergencies", location: "Lomé", openingHours: "", services: ["Emergencies"], note: "Number not published in the source. In an emergency, go there or call 118." },
+  s5: { name: "CHU Sylvanus Olympio · children's burns unit", type: "Paediatrics", location: "Lomé", openingHours: "", services: ["Children's burns"], note: "Number not published in the source: check before travelling." },
+  s6: { name: "CHU Campus · paediatric surgery", type: "Paediatrics", location: "Lomé", openingHours: "", services: ["Paediatric surgery"], note: "Number not published in the source: check before travelling." },
   s13: { name: "ChouCoeur associative day-care and nursery", type: "Associative day-care centre", location: "Lomé · Nukafu", openingHours: "", ages: "", services: [], note: "Contact details not published in the source: check before travelling." },
 });
 
@@ -1639,6 +1662,45 @@ EN.pat.push(
   [/^Appeler le (.+)$/, "Call $1"],
 );
 
+/* ---------- Anglais : version finale (données réelles, carnet, audio) ---------- */
+Object.assign(EN.dict, {
+  /* vaccins */
+  "Calendrier du programme de vaccination du Togo (indicatif).": "Togo vaccination programme schedule (indicative).",
+  "D'après les documents du PEV et de l'UNICEF. Référez-vous toujours au carnet de santé de votre enfant et aux conseils de votre professionnel de santé.": "Based on EPI and UNICEF documents. Always refer to your child's health record and your health professional's advice.",
+  /* services */
+  "Numéro non disponible : renseignez-vous sur place.": "Number not available: ask on site.",
+  "Numéro d'un annuaire · non vérifié": "Number from a directory · not verified",
+  "PETIT PAS n'a pas vérifié ce numéro. Confirmez-le avant de vous y fier. En urgence, appelez le 118 ou rendez-vous aux urgences.": "PETIT PAS has not verified this number. Confirm it before relying on it. In an emergency, call 118 or go to the emergency department.",
+  "Appeler ce numéro": "Call this number",
+  "Ouvrir dans l'application de cartes": "Open in the maps app",
+  "Vérifiez l'adresse et les horaires avant de vous déplacer.": "Check the address and opening hours before travelling.",
+  "Koaci : Smile Train dote le CHU Campus d'un bloc de chirurgie pédiatrique": "Koaci: Smile Train equips CHU Campus with a paediatric surgery block",
+  "AllAfrica : modernisation du CHU de Kara": "AllAfrica: modernisation of CHU Kara",
+  "Annuaire GoAfrica : CHR Kara": "GoAfrica directory: CHR Kara",
+  "PNUD : rénovation du service des urgences du CHU SO": "UNDP: renovation of the CHU SO emergency department",
+  "OMS Afrique : l'unité enfants brûlés du CHU de Lomé fonctionnelle": "WHO Africa: children's burns unit of CHU Lomé now operational",
+  "Koaci : bloc de chirurgie pédiatrique du CHU Campus": "Koaci: CHU Campus paediatric surgery block",
+  "(annuaire, non vérifié)": "(directory, not verified)",
+  /* urgences */
+  "En cas d'urgence, appelez le premier numéro qui répond. Numéros cités par des sources publiques.": "In an emergency, call the first number that answers. Numbers cited by public sources.",
+  "Sapeurs-pompiers (secours)": "Fire brigade (rescue)",
+  "Numéro d'urgence cité par les sites de voyage des gouvernements du Canada et de la France. La ligne est parfois difficile à joindre : insistez ou rendez-vous aux urgences.": "Emergency number cited by the Canadian and French government travel sites. The line is sometimes hard to reach: keep trying or go to the emergency department.",
+  "Cité par le site de la France Diplomatie.": "Cited by the French Diplomacy website.",
+  "Cité par les sites de voyage officiels du Canada et de la France.": "Cited by the official Canadian and French travel sites.",
+  "117 depuis un téléphone fixe. Cité par les sites de voyage officiels du Canada et de la France.": "117 from a landline. Cited by the official Canadian and French travel sites.",
+  "Nous n'avons pas pu confirmer de numéro d'ambulance (SAMU) pour le Togo. En cas de doute, appelez le 118 ou rendez-vous directement aux urgences d'un hôpital.": "We could not confirm an ambulance (SAMU) number for Togo. If in doubt, call 118 or go straight to a hospital emergency department.",
+  "Numéro vert 1014 (ministère de la Sécurité)": "Toll-free number 1014 (Ministry of Security)",
+  "Numéro gratuit, ouvert 24h/24, pour signaler un danger, une violence ou un viol. Ce n'est pas une ligne médicale.": "Free number, open 24/7, to report danger, violence or rape. It is not a medical line.",
+  "Afrik.com : le 1014 et les violences sexuelles": "Afrik.com: the 1014 line and sexual violence",
+  /* panneau PC, profil */
+  "Carnet de santé (PDF)": "Health record (PDF)",
+  "Contenus de santé en cours de validation par des professionnels.": "Health content being validated by professionals.",
+  "Données fictives de démonstration. Contenus de santé et numéros à valider avant tout usage réel.": "Fictional demonstration data. Health content and phone numbers to be validated before any real use.",
+  "À propos": "About",
+  "À propos de PETIT PAS": "About PETIT PAS",
+  "Charger l'exemple de démonstration": "Load the demonstration example",
+});
+
 /* =====================================================================
    STORE LOCAL (offline-first) — en production : base chiffrée sur l'appareil
    (ex. SQLCipher / IndexedDB + clé protégée par le système).
@@ -1650,7 +1712,7 @@ const fresh = () => ({
   v: 1, users: [], children: [], measurements: [], appointments: [], observations: [], reminders: [],
   vax: {}, miles: {}, actDone: {},
   dl: Object.fromEntries(CONTENTS.filter(c => c.pack === "base").map(c => [c.id, true])),
-  settings: { notif: { appointment: true, measure: true, resource: true }, sync: true, big: false, lang: "fr", perm: { location: null } },
+  settings: { notif: { appointment: true, measure: true, resource: true }, sync: true, big: false, lang: "fr", theme: "auto", perm: { location: null } },
   session: { userId: null, childId: null }, steps: {},
   meta: { servicesAt: new Date().toISOString(), contentAt: new Date().toISOString() },
 });
@@ -1697,6 +1759,8 @@ const validPhone = s => /^p:\d{8}$/.test(normId(s));
 const fmtPhone = s => { const d = normId(s).slice(2); return `+228 ${d.slice(0, 2)} ${d.slice(2, 4)} ${d.slice(4, 6)} ${d.slice(6)}`; };
 const validEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const DEMO_LOGIN = { id: "patricia@demo.petitpas", pw: "demo1234" };
+/* Le mode démonstration (profil fictif) n'apparaît que si l'adresse contient ?demo=1 : il sert au jury et aux captures, pas aux familles. */
+const DEMO_OK = (() => { try { return new URLSearchParams(location.search).get("demo") === "1"; } catch (e) { return false; } })();
 let fails = 0, lockUntil = 0;
 
 /* ---------- Démo : Patricia & Amel (données fictives) ---------- */
@@ -1719,8 +1783,8 @@ async function loadDemo() {
   S.users.push(u); S.children.push(c);
   [[0, 2.1, 44, "Mesure à la naissance"], [4, 4.8, 57, ""], [5, 5.6, 60, ""], [6, 6.4, 63, ""], [7, 7.2, 66, ""]].forEach(([m, w, h, n]) => S.measurements.push({ id: newId("m"), childId: c.id, date: iso(addMonths(birth, m)), weight: w, height: h, notes: n, synced: true }));
   S.appointments.push(
-    { id: newId("a"), childId: c.id, date: iso(addDays(t, 5)), time: "09:00", title: "Pesée et consultation de suivi", location: "Centre de santé Espoir (démo)", notes: "Apporter le carnet de santé.", synced: true },
-    { id: newId("a"), childId: c.id, date: iso(addDays(t, -21)), time: "10:30", title: "Vaccination", location: "Centre de santé Espoir (démo)", notes: "", synced: true });
+    { id: newId("a"), childId: c.id, date: iso(addDays(t, 5)), time: "09:00", title: "Pesée et consultation de suivi", location: "Centre de santé", notes: "Apporter le carnet de santé.", synced: true },
+    { id: newId("a"), childId: c.id, date: iso(addDays(t, -21)), time: "10:30", title: "Vaccination", location: "Centre de santé", notes: "", synced: true });
   S.observations.push(
     { id: newId("o"), childId: c.id, date: iso(addDays(t, -4)), text: "Amel commence à s'asseoir avec un coussin dans le dos.", synced: true },
     { id: newId("o"), childId: c.id, date: iso(addDays(t, -10)), text: "Elle sourit beaucoup quand on lui chante une chanson.", synced: true });
@@ -1791,7 +1855,7 @@ function paintNetBar() {
   renderSide();
 }
 function paintNet() { paintNetBar(); if (reactiveRoute() && (Net.phase === "offline" || Net.phase === "back")) render(true); }
-const langPill = () => `<div class="lang" role="group" aria-label="Langue / Language"><button data-act="set-lang" data-l="fr" lang="fr" aria-pressed="${LANG === "fr"}">FR</button><button data-act="set-lang" data-l="en" lang="en" aria-pressed="${LANG === "en"}">EN</button></div>`;
+const langPill = () => `<div class="ctl"><div class="lang" role="group" aria-label="Langue / Language"><button data-act="set-lang" data-l="fr" lang="fr" aria-pressed="${LANG === "fr"}">FR</button><button data-act="set-lang" data-l="en" lang="en" aria-pressed="${LANG === "en"}">EN</button></div>${themeBtn()}</div>`;
 const netChip = () => `<button class="netchip${Net.online ? "" : " off"}" data-act="toggle-net" aria-label="Simuler la connexion"><i></i>${Net.online ? "En ligne" : "Hors connexion"}</button>`;
 
 /* =====================================================================
@@ -1845,7 +1909,7 @@ const vWelcome = () => `<div class="page" style="gap:0">
     <p class="muted">Un accompagnement simple pour suivre le développement et le bien-être de votre enfant, où que vous soyez.</p>
     <div class="stack" style="margin-top:4px"><button class="btn" data-go="register">Créer un compte</button><button class="btn secondary" data-go="login">Se connecter</button></div>
     <p class="note">${ic("wifioff")}Certaines ressources restent accessibles hors connexion.</p>
-    <div class="links"><button class="linkbtn" data-go="discover">Découvrir PETIT PAS</button>${installLink()}<button class="linkbtn" data-act="demo-login">Explorer avec le profil de démonstration (Patricia &amp; Amel)</button></div>
+    <div class="links"><button class="linkbtn" data-go="discover">Découvrir PETIT PAS</button>${installLink()}${DEMO_OK ? `<button class="linkbtn" data-act="demo-login">Charger l'exemple de démonstration</button>` : ""}</div>
   </div></div>`;
 
 const vDiscover = () => `<div class="page">
@@ -1876,7 +1940,7 @@ const vLogin = () => `<div class="page">${header("Bon retour", { right: langPill
     <p class="err" id="lg-global" role="alert" style="display:none"></p>
     <button class="btn" type="submit">Se connecter</button>
     <div class="row between"><button type="button" class="linkbtn" data-go="forgot">Mot de passe oublié ?</button><button type="button" class="linkbtn" data-go="register">Créer un compte</button></div>
-    <div class="card flat" style="background:var(--ochre-soft);border-color:transparent"><p class="small"><b>Compte de démonstration</b><br>Identifiant : ${DEMO_LOGIN.id}<br>Mot de passe : ${DEMO_LOGIN.pw}</p><button type="button" class="btn sm sun" style="margin-top:10px" data-act="fill-demo">Remplir automatiquement</button></div>
+    ${DEMO_OK ? `<div class="card flat" style="background:var(--ochre-soft);border-color:transparent"><p class="small"><b>Compte de démonstration</b><br>Identifiant : ${DEMO_LOGIN.id}<br>Mot de passe : ${DEMO_LOGIN.pw}</p><button type="button" class="btn sm sun" style="margin-top:10px" data-act="fill-demo">Remplir automatiquement</button></div>` : ""}
   </form></div>`;
 const vForgot = () => `<div class="page">${header("Mot de passe oublié", { right: langPill() })}
   <form class="pad form" data-form="forgot" novalidate>
@@ -1962,7 +2026,7 @@ function vHome() {
     <section class="stack" aria-labelledby="gs-h"><h2 id="gs-h">Grandir en sécurité</h2>
       <div class="grid2"><button class="tile b" data-go="nutrition"><span class="em" aria-hidden="true">🥣</span><span class="t">Nutrition</span><span class="s">Repères par âge et recettes du pays</span></button><button class="tile a" data-go="protection"><span class="em" aria-hidden="true">🛡️</span><span class="t">Protection de l'enfant</span><span class="s">Milieux sûrs, droits, soutien social</span></button></div></section>
     <section class="stack" aria-labelledby="qa-h"><h2 id="qa-h">Accès rapide</h2>
-      <div class="quick"><button data-go="measure" data-p="{}">${ic("plus")}Ajouter une mesure</button><button data-go="activities">${ic("shapes")}Activités</button><button data-go="tips">${ic("book")}Conseils</button><button data-go="services">${ic("pin")}Services de santé</button><button data-go="firstaid" style="border-color:var(--coral)">${ic("cross")}Premiers secours</button><button data-go="ask">${ic("chat")}Poser une question</button></div></section>
+      <div class="quick"><button data-go="measure" data-p="{}">${ic("plus")}Ajouter une mesure</button><button data-go="activities">${ic("shapes")}Activités</button><button data-go="tips">${ic("book")}Conseils</button><button data-go="services">${ic("pin")}Services de santé</button><button data-go="firstaid" style="border-color:var(--coral)">${ic("cross")}Premiers secours</button><button data-act="open-carnet">${ic("doc")}${L2("Carnet de santé (PDF)", "Health record (PDF)")}</button><button data-go="ask">${ic("chat")}Poser une question</button></div></section>
     ${rems.length ? `<section class="stack" aria-labelledby="rm-h"><div class="sec-title"><h2 id="rm-h">Rappels</h2><button class="linkbtn" data-go="reminders">Tout voir</button></div>${rems.slice(0, 2).map(remCard).join("")}</section>` : ""}
     <button class="card flat row" style="text-align:left;width:100%" data-go="offline"><span class="ri">${ic("download")}</span><span class="grow" style="flex:1"><b>Mes ressources hors connexion</b><br><span class="muted small">${CONTENTS.filter(x => isDl(x.id)).length} contenus disponibles sans Internet</span></span>${ic("chev")}</button>
     ${Repo.me()?.demo ? `<p class="demo-tag">${ic("info")}<span>Données fictives utilisées uniquement pour la démonstration.</span></p>` : ""}
@@ -1989,6 +2053,7 @@ function vChild(p) {
   ${ca ? `<div class="notice teal">${ic("info")}<span><b>Âge corrigé (indicatif) : ${ca.label}.</b> Les professionnels l'utilisent souvent pour suivre les bébés nés avant terme. Demandez-leur comment l'utiliser pour votre enfant.</span></div>` : ""}
   ${isSpecial(c) ? `<button class="btn soft" data-go="special">${ic("heart")}Ouvrir le suivi particulier</button>` : ""}
   <button class="btn" data-act="open-suivi" data-id="${c.id}">Voir le suivi ${deName(c.firstName)}</button>
+  <button class="btn soft" data-act="open-carnet" data-id="${c.id}">${ic("doc")}${L2("Télécharger le carnet de santé (PDF)", "Download the health record (PDF)")}</button>
   <button class="btn secondary" data-go="add-child" data-p="${P({ id: c.id })}">Modifier le profil</button>
   <button class="btn ghost" style="color:var(--coral-ink)" data-act="ask-del-child" data-id="${c.id}">${ic("trash")}Supprimer les données de cet enfant</button>
   </div></div>`;
@@ -2043,7 +2108,7 @@ function vaxStatus(c, v) {
 function suiviVax(c) {
   const groups = [...new Set(VACCINES.map(v => v.g))];
   const lab = { done: ["Effectué", "ok"], soon: ["À venir", "mute"], check: ["À vérifier", "warn"] };
-  return `<div class="notice">${ic("alert")}<span><b>Calendrier indicatif, à valider.</b> Référez-vous toujours au carnet de santé de votre enfant et aux conseils de votre professionnel de santé.</span></div>
+  return `<div class="notice">${ic("alert")}<span><b>Calendrier du programme de vaccination du Togo (indicatif).</b> D'après les documents du PEV et de l'UNICEF. Référez-vous toujours au carnet de santé de votre enfant et aux conseils de votre professionnel de santé.</span></div>
   ${groups.map(g => `<section class="card vgroup"><h3>${g}</h3><ul>${VACCINES.filter(v => v.g === g).map(v => { const st = vaxStatus(c, v); return `<li class="li"><div class="grow"><b>${v.name}</b></div><span class="badge ${lab[st][1]}">${st === "done" ? ic("check") : ""}${lab[st][0]}</span><button class="btn sm ${st === "done" ? "ghost" : "soft"}" data-act="vax-toggle" data-id="${v.id}" style="min-height:44px">${st === "done" ? "Retirer" : "Marquer effectué"}</button></li>`; }).join("")}</ul></section>`).join("")}
   <p class="tiny">« À vérifier » signifie que l'âge recommandé est atteint et que vous n'avez pas encore indiqué que le vaccin a été fait.</p>`;
 }
@@ -2288,6 +2353,7 @@ function vActivity(p) {
   const done = !!S.actDone[a.id];
   return `<div class="page">${header(a.title)}<div class="pad stack" style="gap:16px">
   <div class="meta"><span class="badge ok">${ACT_AGES.find(x => x.id === a.age).label}</span>${a.range ? `<span class="badge mute">${a.range}</span>` : ""}<span class="badge mute">${ic("clock")}${a.min} min</span><span class="badge ok">${ic("download")}Disponible hors connexion</span></div>
+  ${speakBtn("a:" + a.id)}
   <div class="card stack"><p><b>Matériel :</b> ${a.mat}</p><p>${a.desc}</p></div>
   <section class="card"><h2 style="margin-bottom:6px">Comment faire</h2><ol class="steps">${a.steps.map((s, i) => `<li><span class="num">${i + 1}</span><span>${s}</span></li>`).join("")}</ol></section>
   <section class="card"><h2 style="margin-bottom:4px">Pourquoi c'est utile</h2><p>${a.why}</p></section>
@@ -2322,6 +2388,7 @@ function vContent(p) {
   return `<div class="page">${header(x.kind)}<article class="pad stack" style="gap:14px">
   <div class="meta"><span class="badge ${["Prématurité", "Faible poids"].includes(x.category) ? "care" : "ok"}">${x.category}</span><span class="badge mute">${ageRangeLabel(x)}</span><span class="badge mute">${ic("clock")}${x.readMin} min</span></div>
   <h1 tabindex="-1" style="font-size:1.6rem">${x.title}</h1>
+  ${speakBtn("c:" + x.id)}
   ${x.category === "Premiers secours" ? `<div class="notice coral">${ic("alert")}<div><b>Urgence ?</b> <span>Appelez les secours ou allez tout de suite dans un établissement de santé.</span><br><button class="btn sm danger" style="margin-top:8px" data-act="call-urgence">${ic("phone")}Appeler les urgences</button></div></div>` : ""}
   ${isDl(x.id) ? `<p class="badge ok" style="align-self:flex-start">${ic("check")}Disponible hors connexion</p>` : `<button class="btn sm soft" style="align-self:flex-start" data-act="dl-one" data-id="${x.id}">${ic("download")}Télécharger pour lire hors connexion</button>`}
   <div class="article">${renderBody(x.body)}</div>
@@ -2355,7 +2422,7 @@ function vServices() {
     ${UI.svcCat === "ong" ? `<section class="card stack" style="background:var(--primary-soft);border-color:transparent;box-shadow:none" aria-labelledby="ong-h"><div class="row"><span style="font-size:1.5rem" aria-hidden="true">🤝</span><h2 id="ong-h">ONG et soutien social</h2></div><p>Organisations qui travaillent pour les enfants et les familles. Elles sont citées d'après des annuaires et des sites publics : PETIT PAS ne les a pas contactées. Vérifiez leurs coordonnées avant de vous déplacer.</p><button class="btn soft" data-go="protection">${ic("shield")}Protection de l'enfant : droits et soutien social</button></section>` : ""}
     <div class="row" style="gap:8px;align-items:stretch"><div class="field" style="flex:1;min-width:0"><label for="svc-city" class="sr">Ville</label><select class="input" id="svc-city" data-live="svc-city"><option value="">Toutes les villes</option>${svcCities().map(c => `<option value="${esc(c)}"${UI.svcCity === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></div><button class="btn sm soft" data-act="ask-geo" style="flex:none">${ic("pin")}Près de moi</button></div>
     <div class="field"><label for="svc-q" class="sr">Rechercher une ville ou un quartier</label><input class="input" id="svc-q" type="search" placeholder="Rechercher une ville ou un quartier" value="${esc(UI.svcQ)}" data-live="svc-q"></div>
-    <p class="demo-tag">${ic("alert")}<span>Données de démonstration — à vérifier avant utilisation.</span></p>
+    <p class="tiny">${L2("Liste de départ : établissements cités par des sources publiques. Aucun numéro n'est inventé ; ceux d'un annuaire sont signalés non vérifiés.", "Starting list: facilities named by public sources. No number is invented; those from a directory are marked unverified.")}</p>
     <div class="stack" id="svc-list">${svcSections()}</div>
     <p class="tiny">${Net.online ? `Liste mise à jour le ${upd}.` : `Hors connexion : liste enregistrée le ${upd}. Elle sera mise à jour au retour de la connexion.`}</p>
   </div></div>`;
@@ -2371,15 +2438,20 @@ function svcCard(s) {
   ${s.openingHours ? `<p class="small">${miniIc("clock")} ${esc(s.openingHours)}</p>` : ""}
   ${s.ages ? `<p class="small"><b>Âges accueillis :</b> ${esc(s.ages)}</p>` : ""}
   ${s.services && s.services.length ? `<div class="meta">${s.services.map(x => `<span class="badge mute">${esc(x)}</span>`).join("")}</div>` : ""}
-  ${s.phone ? `<p class="small"><b>Téléphone :</b> ${esc(s.phone)} <span class="tiny">(fictif)</span></p>` : ""}
+  ${s.phone ? `<p class="small"><b>Téléphone :</b> ${esc(s.phone)} <span class="tiny">(annuaire, non vérifié)</span></p>` : ""}
   ${s.note ? `<p class="small muted">${esc(s.note)}</p>` : ""}
   ${src ? `<p class="small muted">Source : <a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.label)}</a> <span class="tiny">· consultée le ${fmtLong(src.date)}</span></p>` : ""}
   <div class="btn-row">${s.phone ? `<button class="btn sm" data-act="call" data-id="${s.id}" style="flex:1">${ic("phone")}Appeler</button>` : ""}<button class="btn sm secondary" data-act="route" data-id="${s.id}" style="flex:1">${ic("nav")}Itinéraire</button></div></article>`;
 }
 const svcUl = list => `<ul class="stack">${list.map(s => `<li>${svcCard(s)}</li>`).join("")}</ul>`;
+const MAPQ = { centre: "centre de santé", pharmacie: "pharmacie", pediatre: "pédiatre", urgence: "urgences hôpital", creche: "crèche garderie", ong: "ONG enfants" };
+function mapCard() {
+  const q = `${MAPQ[UI.svcCat] || "santé"} ${UI.svcCity || "Togo"}`, label = (SVC_CATS.find(k => k.id === UI.svcCat) || {}).label || "";
+  return `<div class="card stack svc-map" style="background:var(--primary-soft);border-color:transparent;box-shadow:none"><b>${L2("Pour en trouver d'autres, près de chez vous", "To find more, near you")}</b><p class="small">${L2("Cherchez « " + label + " » sur la carte : les adresses viennent de l'application de cartes, à jour.", "Search “" + trStr(label) + "” on the map: addresses come from the map app, up to date.")}</p>${Net.online ? `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic("pin")}${L2("Chercher sur la carte", "Search on the map")}</a>` : `<div class="notice">${ic("wifioff")}<span>${L2("Hors connexion : la carte demande Internet.", "Offline: the map needs the Internet.")}</span></div>`}</div>`;
+}
 function svcSections() {
   const list = SERVICES.filter(s => s.cat === UI.svcCat && svcMatch(s));
-  return list.length ? svcUl(list) : `<p class="card flat muted" style="text-align:center">Aucun résultat pour cette recherche.</p>`;
+  return (list.length ? svcUl(list) : `<p class="card flat muted" style="text-align:center">${L2("Aucune fiche pour cette recherche.", "No listing for this search.")}</p>`) + mapCard();
 }
 const cityOf = s => String(s.location).split(" · ")[0];
 const svcCities = () => [...new Set(SERVICES.map(cityOf))].sort();
@@ -2401,14 +2473,16 @@ function vProfile() {
     <section class="stack-s"><h2>Mes enfants</h2>
       ${kids.map(k => `<button class="cardlink row" style="flex-direction:row;align-items:center" data-go="child" data-p="${P({ id: k.id })}"><span class="avatar" style="background:var(--primary-soft);width:48px;height:48px;font-size:1.5rem">👶</span><span class="grow" style="flex:1;min-width:0"><b>${esc(k.firstName)}</b><br><span class="small muted">${ageLabel(k.birthDate)}</span></span>${careBadge(k)}${ic("chev")}</button>`).join("")}
       <button class="btn secondary" data-go="add-child">+ Ajouter un enfant</button></section>
+    <section class="stack-s"><h2>${L2("Carnet de santé", "Health record")}</h2><div class="card menu">${menuItem("doc", L2("Télécharger le carnet (PDF)", "Download the record (PDF)"), { act: "open-carnet", sub: L2("Mesures, vaccins, rendez-vous de mes enfants", "My children's measurements, vaccines, appointments") })}</div></section>
+    <section class="stack-s"><h2>${L2("Affichage", "Display")}</h2><div class="themeseg" role="group" aria-label="${L2("Thème", "Theme")}">${[["auto", L2("Automatique", "Automatic"), "pulse"], ["light", L2("Clair", "Light"), "sun"], ["dark", L2("Sombre", "Dark"), "moon"]].map(([v, l, i]) => `<button class="chip" aria-pressed="${(S.settings.theme || "auto") === v}" data-act="set-theme" data-v="${v}">${ic(i)}${l}</button>`).join("")}</div></section>
     <section class="stack-s"><h2>Paramètres</h2><div class="card menu">
       ${menuItem("bell", "Notifications", { go: "notif" })}${menuItem("globe", "Langue", { go: "language", sub: LANG === "en" ? "English" : "Français" })}${menuItem("download", "Ressources hors connexion", { go: "offline", sub: `${CONTENTS.filter(x => isDl(x.id)).length} contenus sur l'appareil` })}
       <div class="li">${ic("text", "lead")}<span class="grow"><b>Texte plus grand</b><span class="small muted">Améliore la lisibilité</span></span><button class="switch" role="switch" aria-checked="${!!S.settings.big}" data-act="toggle-big" aria-label="Texte plus grand"></button></div></div></section>
     <section class="stack-s"><h2>Confidentialité</h2><div class="card menu">
       ${menuItem("doc", "Mes données", { go: "mydata" })}${menuItem("shield", "Politique de confidentialité", { go: "policy" })}${menuItem("check", "Consentement", { go: "consent" })}${menuItem("trash", "Supprimer mes données", { go: "mydata", sub: "Compte et données de vos enfants" })}</div></section>
     ${installCard()}
-    <section class="stack-s"><h2>Prototype</h2><div class="card menu">
-      ${menuItem("play", "Parcours de démonstration", { go: "demo" })}${menuItem("info", "À propos et état du prototype", { go: "discover" })}</div></section>
+    <section class="stack-s"><h2>À propos</h2><div class="card menu">
+      ${DEMO_OK ? menuItem("play", "Parcours de démonstration", { go: "demo" }) : ""}${menuItem("info", "À propos de PETIT PAS", { go: "discover" })}</div></section>
     <section class="stack-s"><h2>Compte</h2><button class="btn secondary" data-act="logout">${ic("logout")}Se déconnecter</button></section>
     ${u.demo ? `<p class="demo-tag">${ic("info")}<span>Données fictives utilisées uniquement pour la démonstration.</span></p>` : ""}
   </div></div>`;
@@ -2449,16 +2523,16 @@ function demoStepsHTML() { return `<ol class="demo-steps card flat" style="paddi
 function renderSidePC(el) {
   const me = Repo.me(), c = Repo.active(), e = cur();
   if (!me) { el.innerHTML = ""; return; }
-  const XR = ["firstaid", "ask", "tips", "nutrition", "protection", "offline", "reminders"], inExtra = XR.includes(e.name);
+  const XR = ["carnet", "firstaid", "ask", "tips", "nutrition", "protection", "offline", "reminders"], inExtra = XR.includes(e.name);
   const nav = TABS.map(t => `<button class="pcn big" data-act="tab" data-id="${t.root}" aria-current="${!inExtra && e.tab === t.id ? "page" : "false"}">${ic(t.icon)}<span>${t.label}</span></button>`).join("");
-  const X = [["firstaid", "cross", "Premiers secours", "warn"], ["ask", "chat", "Poser une question"], ["tips", "book", "Conseils"], ["nutrition", "heart", "Nutrition"], ["protection", "shield", "Protection de l'enfant"], ["offline", "download", "Ressources hors connexion"], ["reminders", "bell", "Rappels"]];
+  const X = [["carnet", "doc", "Carnet de santé (PDF)"], ["firstaid", "cross", "Premiers secours", "warn"], ["ask", "chat", "Poser une question"], ["tips", "book", "Conseils"], ["nutrition", "heart", "Nutrition"], ["protection", "shield", "Protection de l'enfant"], ["offline", "download", "Ressources hors connexion"], ["reminders", "bell", "Rappels"]];
   const extra = X.map(([r, i, l, w]) => `<button class="pcn ${w || ""}" data-act="pc-go" data-r="${r}" aria-current="${e.name === r ? "page" : "false"}">${ic(i)}<span>${l}</span></button>`).join("");
   el.innerHTML = trHTML(`<div class="pcside"><div class="pcbrand">${brandMark(40)}<span>PETIT PAS<small>Chaque petit pas compte.</small></span></div>
-    ${c ? `<button class="pcchild" data-go="child" data-p="${P({ id: c.id })}"><span class="avatar" aria-hidden="true">👶</span><span><b>${esc(c.firstName)}</b><span class="s">${ageLabel(c.birthDate)}${isSpecial(c) ? " · Suivi particulier" : ""}</span></span></button>` : ""}
+    ${c ? `<button class="pcchild" data-go="child" data-p="${P({ id: c.id })}"><span class="avatar" aria-hidden="true">👶</span><span><b>${esc(c.firstName)}</b><span class="s">${ageLabel(c.birthDate)}${isSpecial(c) ? " · " + L2("Suivi particulier", "Special follow-up") : ""}</span></span></button>` : ""}
     <nav aria-label="Navigation principale">${nav}</nav><div class="pclabel">Aussi dans PETIT PAS</div><nav aria-label="Autres rubriques">${extra}</nav>
     <div class="pcfoot"><div class="row pcctl">${netChip()}${langPill()}</div>
-    ${me.demo ? `<details class="pcdemo"${UI.pcDemo ? " open" : ""}><summary>Outils de démonstration</summary>${demoStepsHTML()}<div class="btns"><button class="btn sm soft" data-act="demo-load">Charger Patricia &amp; Amel</button><button class="btn sm secondary" data-act="ask-reset">Réinitialiser</button></div></details>` : ""}
-    <p class="tiny">Données fictives de démonstration. Contenus de santé et numéros à valider avant tout usage réel.</p></div></div>`);
+    ${me.demo && DEMO_OK ? `<details class="pcdemo"${UI.pcDemo ? " open" : ""}><summary>Outils de démonstration</summary>${demoStepsHTML()}<div class="btns"><button class="btn sm soft" data-act="demo-load">Charger Patricia &amp; Amel</button><button class="btn sm secondary" data-act="ask-reset">Réinitialiser</button></div></details>` : ""}
+    <p class="tiny">Contenus de santé en cours de validation par des professionnels.</p></div></div>`);
 }
 function renderSide() {
   const el = $("#side"); if (!el) return;
@@ -2531,12 +2605,12 @@ function fmtAnswer(text) {
   flush(); return out;
 }
 const urgentBlock = () => `<div class="urgent">${ic("alert")} Situation possiblement urgente : appelez les secours ou allez tout de suite dans un établissement de santé.</div>`;
-function botBubble(m) {
+function botBubble(m, i) {
   const links = (m.links || []).map(id => CONTENTS.find(c => c.id === id)).filter(Boolean);
-  return `<div class="bubble bot">${m.urgent ? urgentBlock() : ""}${m.text ? (m.raw ? fmtAnswer(m.text) : `<p>${m.text}</p>`) : ""}${links.length || m.urgent ? `<div class="links">${links.map(c => `<button class="btn sm soft" data-go="content" data-p="${P({ id: c.id })}">${ic("book")}${c.title}</button>`).join("")}${m.urgent ? `<button class="btn sm danger" data-act="call-urgence">${ic("phone")}Appeler les urgences</button>` : ""}</div>` : ""}${m.service ? `<div class="links"><button class="btn sm soft" data-act="ask-go-creche">${ic("pin")}Voir les crèches communautaires</button></div>` : ""}${m.ai ? `<p class="tiny" style="margin-top:8px">Réponse générale rédigée par une IA : elle peut contenir des erreurs et ne remplace pas un professionnel de santé.</p>` : ""}</div>`;
+  return `<div class="bubble bot">${m.urgent ? urgentBlock() : ""}${m.text ? (m.raw ? fmtAnswer(m.text) : `<p>${m.text}</p>`) : ""}${m.text && i !== undefined ? speakBtn("b:" + i) : ""}${links.length || m.urgent ? `<div class="links">${links.map(c => `<button class="btn sm soft" data-go="content" data-p="${P({ id: c.id })}">${ic("book")}${c.title}</button>`).join("")}${m.urgent ? `<button class="btn sm danger" data-act="call-urgence">${ic("phone")}Appeler les urgences</button>` : ""}</div>` : ""}${m.service ? `<div class="links"><button class="btn sm soft" data-act="ask-go-creche">${ic("pin")}Voir les crèches communautaires</button></div>` : ""}${m.near ? nearButtons(m.near) : ""}${m.ai ? `<p class="tiny" style="margin-top:8px">Réponse générale rédigée par une IA : elle peut contenir des erreurs et ne remplace pas un professionnel de santé.</p>` : ""}</div>`;
 }
 UI.chat = [];
-function chatHTML() { return UI.chat.map(m => m.role === "user" ? `<div class="bubble me">${esc(m.text)}</div>` : botBubble(m)).join(""); }
+function chatHTML() { return UI.chat.map((m, i) => m.role === "user" ? `<div class="bubble me">${esc(m.text)}</div>` : botBubble(m, i)).join(""); }
 function paintChat(live) { const el = $("#chat"); if (!el) return; el.innerHTML = trHTML(chatHTML()) + (live ? `<div class="bubble bot" id="bot-live" aria-busy="true"><p class="muted">…</p></div>` : ""); el.lastElementChild && el.lastElementChild.scrollIntoView({ block: "nearest" }); }
 const SUGGEST = ["Mon bébé s'étouffe, que faire ?", "Mon bébé a le nez bouché", "Comment aider mon bébé à dormir ?", "Quand commencer les bouillies ?", "Où trouver une crèche communautaire ?"];
 function vAsk() {
@@ -2545,6 +2619,7 @@ function vAsk() {
   return `<div class="page">${header("Poser une question", { right: netChip() })}<div class="pad stack" style="gap:14px">
   <div class="notice teal">${ic("info")}<span>Posez une question de temps en temps. Les réponses sont générales : pas de diagnostic, et elles ne remplacent pas un professionnel de santé.</span></div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm danger" data-go="firstaid">${ic("heart")}Premiers secours</button><button class="btn sm secondary" data-act="call-urgence">${ic("phone")}Urgences</button></div>
+  ${micRow()}
   ${note ? `<div class="notice">${ic("wifioff")}<span>${note}</span></div>` : ""}
   ${S.settings.aiOk === false && AI.state === "ready" ? `<button class="btn sm soft" data-act="ai-consent" style="align-self:flex-start">Activer l'assistant en ligne</button>` : ""}
   <div id="chat" class="chat" aria-live="polite">${chatHTML()}</div>
@@ -2552,6 +2627,7 @@ function vAsk() {
   <form class="form" data-form="ask" novalidate>
     <div class="field"><label for="ask-q" class="sr">Votre question</label><textarea class="input" id="ask-q" name="ask-q" maxlength="300" placeholder="Ex. Mon bébé a le nez bouché, que faire ?"></textarea><p class="err" role="alert"></p></div>
     ${c ? `<label class="check"><input type="checkbox" id="ask-age"><span>Partager la tranche d'âge de mon enfant (${ACT_AGES.find(a => a.id === actAgeFor(c)).label}), sans prénom, pour une réponse plus adaptée</span></label>` : ""}
+    ${Speak.ok ? `<label class="check"><input type="checkbox" id="ask-speak" ${S.settings.autoSpeak ? "checked" : ""}><span>${L2("Lire les réponses à voix haute", "Read answers aloud")}</span></label>` : ""}
     <div class="btn-row"><button class="btn" type="submit" id="ask-send">${ic("chat")}Envoyer</button><button class="btn secondary" type="button" id="ask-stop" data-act="ask-stop" hidden>Arrêter</button></div>
     <p class="tiny">${AI.state === "none" ? "" : `<span>Questions à l'assistant en ligne restantes aujourd'hui : ${left} sur ${ASK_LIMIT}.</span> `}<span>Vos questions ne sont pas conservées.</span></p>
   </form></div></div>`;
@@ -2574,17 +2650,18 @@ function askSubmit(f) {
   if (AI.busy) return;
   const share = !!($("#ask-age", f) && $("#ask-age", f).checked); $("#ask-q", f).value = "";
   if (aiReady() && S.settings.aiOk == null) { AI.pending = { q, share }; return openAiConsent(); }
-  answerQuestion(q, share);
+  answerQuestion(q, share).then(afterAnswer);
 }
 async function answerQuestion(q, share) {
   let hits = searchContents(q); const t = normTxt(q), urgent = URGENT_RE.test(t);
   if (urgent) { const fa = hits.filter(h => h.category === "Premiers secours"); hits = fa; }   /* en urgence : seulement les fiches de premiers secours */
   const wantsCreche = /creche|garderie|day-?care|nursery/.test(t);
   UI.chat.push({ role: "user", text: q }); paintChat(false);
+  const nc = nearIntent(q); if (nc) { UI.chat.push({ role: "bot", near: nc, text: `<span>${nearText(nc)}</span>` }); return paintChat(false); }
   const stop = $("#ask-stop"), send = $("#ask-send");
   if (!aiReady()) {
     const why = localReason();
-    UI.chat.push({ role: "bot", urgent, links: hits.map(h => h.id), service: wantsCreche, text: `<span>${hits.length || wantsCreche ? "Voici ce qui correspond à votre question dans l'application." : "Je n'ai pas trouvé de fiche correspondante. Essayez avec d'autres mots, ou parlez-en à un professionnel de santé."}</span>${why ? ` <span>${why}</span>` : ""}` });
+    UI.chat.push({ role: "bot", urgent, links: hits.map(h => h.id), service: wantsCreche, text: `<span>${hits.length || wantsCreche ? "Voici ce qui correspond à votre question dans l'application." : "Je n'ai pas trouvé de fiche correspondante. Essayez avec d'autres mots, ou parlez-en à un professionnel de santé."}</span>${why ? ` <span class="tiny">${why}</span>` : ""}` });
     return paintChat(false);
   }
   const c = Repo.active(), age = share && c ? trStr(ACT_AGES.find(a => a.id === actAgeFor(c)).label) : "", en = LANG === "en";
@@ -2652,6 +2729,351 @@ function vProtection() {
 const emergRow = e => `<div class="card flat stack" style="gap:6px"><b>${e.label}</b><p style="font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums">${e.number}</p><p class="tiny">${e.note}</p><a class="btn sm ${e.main ? "danger" : "secondary"}" href="tel:${e.tel}">${ic("phone")}Appeler le ${e.number}</a><p class="tiny">Source : <a href="${esc(e.source.url)}" target="_blank" rel="noopener noreferrer">${e.source.label}</a></p></div>`;
 
 /* =====================================================================
+   THÈME CLAIR / SOMBRE  ·  AUDIO (lecture à voix haute)  ·  CARNET DE SANTÉ EN PDF
+   ===================================================================== */
+
+/* ----- Thème : automatique (suit le téléphone), clair ou sombre ----- */
+const themeEff = () => S.settings.theme === "dark" ? "dark" : S.settings.theme === "light" ? "light" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function applyTheme() {
+  const t = S.settings.theme || "auto", r = document.documentElement;
+  if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+  const eff = themeEff(); r.style.colorScheme = eff;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
+  const m = document.createElement("meta"); m.name = "theme-color"; m.content = eff === "dark" ? "#0F1C1B" : "#FBF7EC"; document.head.appendChild(m);
+}
+const themeBtn = () => { const dark = themeEff() === "dark"; return `<button class="iconbtn themebtn" data-act="toggle-theme" aria-label="${dark ? L2("Passer en mode clair", "Switch to light mode") : L2("Passer en mode sombre", "Switch to dark mode")}">${ic(dark ? "sun" : "moon")}</button>`; };
+function setTheme(t) { S.settings.theme = t; save(); applyTheme(); render(true); renderSide(); }
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((S.settings.theme || "auto") === "auto") { applyTheme(); render(true); renderSide(); } }); } catch (e) { }
+
+/* ----- Audio : synthèse vocale de l'appareil, en français ou en anglais ----- */
+const Speak = {
+  ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
+  on: null, voices: [],
+  init() { if (!this.ok) return; const load = () => { try { this.voices = speechSynthesis.getVoices() || []; } catch (e) { } }; load(); try { speechSynthesis.addEventListener("voiceschanged", load); } catch (e) { } },
+  pick(lang) { const p = lang.slice(0, 2).toLowerCase(), vs = this.voices.filter(v => String(v.lang).toLowerCase().startsWith(p)); return vs.find(v => v.localService) || vs[0] || null; },
+  chunks(text) {
+    const out = []; const parts = String(text).replace(/\s+/g, " ").trim().split(/(?<=[.!?;:])\s+/);
+    parts.forEach(s => { while (s.length > 200) { let k = s.lastIndexOf(", ", 200); if (k < 60) k = s.lastIndexOf(" ", 200); if (k < 40) k = 200; out.push(s.slice(0, k + 1)); s = s.slice(k + 1).trim(); } if (s) out.push(s); });
+    return out;
+  },
+  stop(quiet) { if (this.ok) { try { speechSynthesis.cancel(); } catch (e) { } } if (this.on !== null) { this.on = null; if (!quiet) paintSpeak(); } },
+  say(id, text) {
+    if (!this.ok) return toast(L2("La lecture à voix haute n'est pas disponible sur cet appareil.", "Reading aloud is not available on this device."));
+    if (this.on === id) return this.stop();
+    try { speechSynthesis.cancel(); } catch (e) { }
+    const lang = LANG === "en" ? "en-US" : "fr-FR", v = this.pick(lang), parts = this.chunks(text);
+    if (!parts.length) return;
+    this.on = id;
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : lang; if (v) u.voice = v; u.rate = 0.95;
+      if (i === parts.length - 1) u.onend = u.onerror = () => { if (this.on === id) { this.on = null; paintSpeak(); } };
+      speechSynthesis.speak(u);
+    });
+    paintSpeak();
+    if (this.voices.length && !v) toast(L2("Aucune voix française trouvée sur cet appareil. Ajoutez-en une dans les réglages « Synthèse vocale » du téléphone.", "No English voice found on this device. Add one in the phone's “Text-to-speech” settings."), 6000);
+  },
+};
+Speak.init();
+const speakBtn = (sid, cls = "") => !Speak.ok ? "" : `<button class="btn sm soft speakbtn ${cls}" data-act="speak" data-sid="${sid}" aria-pressed="false">${ic("volume")}<span>${L2("Écouter", "Listen")}</span></button>`;
+function paintSpeak() {
+  $$(".speakbtn").forEach(b => { const on = Speak.on === b.dataset.sid; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); b.innerHTML = ic(on ? "stop" : "volume") + `<span>${on ? L2("Arrêter la lecture", "Stop") : L2("Écouter", "Listen")}</span>`; });
+}
+const spokenLine = s => { s = String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); return s && !/[.!?:;]$/.test(s) ? s + "." : s; };
+function speechTextFor(sid, el) {
+  if (sid.startsWith("c:")) { const x = CONTENTS.find(c => c.id === sid.slice(2)); if (!x) return ""; return [x.title, ...plainBody(x).split("\n").map(l => l.replace(/^#+\s*/, "").replace(/^-\s*/, ""))].map(spokenLine).filter(Boolean).join(" "); }
+  if (sid.startsWith("a:")) { const a = ACTIVITIES.find(x => x.id === sid.slice(2)); if (!a) return ""; return [a.title, a.mat ? L2("Matériel : ", "Materials: ") + a.mat : "", a.desc, L2("Comment faire.", "How to do it."), ...a.steps.map((s, i) => (i + 1) + ". " + s), a.why].map(spokenLine).filter(Boolean).join(" "); }
+  if (sid.startsWith("b:")) { const b = el && el.closest(".bubble"); if (!b) return ""; const c = b.cloneNode(true); c.querySelectorAll(".links, .speakbtn, .tiny").forEach(n => n.remove()); c.querySelectorAll("p,div,li,span").forEach(n => n.append(" ")); return spokenLine(c.textContent); }
+  return "";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) Speak.stop(); });
+
+/* =====================================================================
+   PDF : générateur sans dépendance (Helvetica, accents, tableaux, courbes)
+   ===================================================================== */
+const PDFK = (() => {
+  const W = 595.28, H = 841.89;
+  const cvx = document.createElement("canvas").getContext("2d");
+  const wid = (s, size, bold) => { cvx.font = (bold ? "bold " : "") + "100px Arial, Helvetica, sans-serif"; return cvx.measureText(s).width * size / 100 * 1.03; };
+  const SP = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F, 0x2212: 0x2D };
+  const norm = s => String(s == null ? "" : s).replace(/[    ]/g, " ").replace(/→/g, "->").replace(/[\r\n\t]+/g, " ");
+  const byteOf = ch => { const c = ch.charCodeAt(0); if (c < 128 || (c >= 160 && c < 256)) return c; return SP[c] || 63; };
+  const lit = s => { let o = ""; for (const ch of norm(s)) { const b = byteOf(ch); if (b === 40 || b === 41 || b === 92) o += "\\" + String.fromCharCode(b); else if (b < 32 || b > 126) o += "\\" + b.toString(8).padStart(3, "0"); else o += String.fromCharCode(b); } return o; };
+  const f2 = n => String(Math.round(n * 100) / 100);
+  const col = c => c.map(v => (v / 255).toFixed(3)).join(" ");
+  const latin = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+  class Doc {
+    constructor() { this.pages = []; this.logo = null; this.title = "PETIT PAS"; this.newPage(); }
+    newPage() { this.p = []; this.pages.push(this.p); }
+    text(x, y, s, o = {}) {
+      const size = o.size || 10; s = norm(s); const w = wid(s, size, o.bold); let xx = x; if (o.align === "right") xx = x - w; else if (o.align === "center") xx = x - w / 2;
+      this.p.push(`BT /${o.bold ? "F2" : "F1"} ${f2(size)} Tf ${col(o.color || [11, 59, 51])} rg ${f2(xx)} ${f2(H - y)} Td (${lit(s)}) Tj ET`);
+    }
+    line(x1, y1, x2, y2, o = {}) { this.p.push(`${f2(o.w || 0.6)} w ${col(o.color || [200, 214, 207])} RG ${o.dash ? "[3 3] 0 d " : "[] 0 d "}${f2(x1)} ${f2(H - y1)} m ${f2(x2)} ${f2(H - y2)} l S`); }
+    rect(x, y, w, h, o = {}) { const op = o.fill && o.stroke ? "B" : o.fill ? "f" : "S"; this.p.push(`${o.fill ? col(o.fill) + " rg " : ""}${o.stroke ? col(o.stroke) + " RG " : ""}${f2(o.lw || 0.6)} w ${f2(x)} ${f2(H - y - h)} ${f2(w)} ${f2(h)} re ${op}`); }
+    poly(pts, o = {}) { if (pts.length < 2) return; this.p.push(`${f2(o.w || 1.4)} w ${col(o.color || [9, 81, 69])} RG ` + pts.map((q, i) => `${f2(q[0])} ${f2(H - q[1])} ${i ? "l" : "m"}`).join(" ") + " S"); }
+    img(x, y, w, h) { this.p.push(`q ${f2(w)} 0 0 ${f2(h)} ${f2(x)} ${f2(H - y - h)} cm /Im1 Do Q`); }
+    wrap(s, maxW, size, bold) {
+      const out = []; let cur = ""; norm(s).split(" ").forEach(w0 => {
+        let w = w0;
+        while (wid(w, size, bold) > maxW && w.length > 1) { let k = w.length - 1; while (k > 1 && wid(w.slice(0, k), size, bold) > maxW) k--; if (cur) { out.push(cur); cur = ""; } out.push(w.slice(0, k)); w = w.slice(k); }
+        const t = cur ? cur + " " + w : w; if (wid(t, size, bold) <= maxW) cur = t; else { if (cur) out.push(cur); cur = w; }
+      });
+      if (cur || !out.length) out.push(cur); return out;
+    }
+    build() {
+      const chunks = []; let pos = 0; const offs = [];
+      const add = b => { const u = typeof b === "string" ? latin(b) : b; chunks.push(u); pos += u.length; };
+      const obj = (n, body) => { offs[n] = pos; add(`${n} 0 obj\n`); add(body); add("\nendobj\n"); };
+      const N = this.pages.length, first = 7, total = first + 2 * N;
+      add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+      obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2, `<< /Type /Pages /Count ${N} /Kids [${this.pages.map((_, i) => `${first + 2 * i} 0 R`).join(" ")}] >>`);
+      obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+      obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+      const d = new Date(), z = n => String(n).padStart(2, "0");
+      obj(5, `<< /Title (${lit(this.title)}) /Producer (PETIT PAS) /Creator (PETIT PAS) /CreationDate (D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}) >>`);
+      if (this.logo) { offs[6] = pos; add(`6 0 obj\n<< /Type /XObject /Subtype /Image /Width ${this.logo.w} /Height ${this.logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${this.logo.bytes.length} >>\nstream\n`); add(this.logo.bytes); add("\nendstream\nendobj\n"); }
+      else obj(6, "<< >>");
+      const res = `<< /Font << /F1 3 0 R /F2 4 0 R >>${this.logo ? " /XObject << /Im1 6 0 R >>" : ""} >>`;
+      this.pages.forEach((ops, i) => {
+        const pid = first + 2 * i, cid = pid + 1, body = ops.join("\n");
+        obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f2(W)} ${f2(H)}] /Resources ${res} /Contents ${cid} 0 R >>`);
+        obj(cid, `<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
+      });
+      const xr = pos; let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+      for (let i = 1; i < total; i++) x += `${String(offs[i]).padStart(10, "0")} 00000 n \n`;
+      add(x + `trailer\n<< /Size ${total} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xr}\n%%EOF`);
+      const out = new Uint8Array(pos); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; }); return out;
+    }
+  }
+  return { Doc, W, H, wid };
+})();
+
+async function logoJpeg() {
+  try {
+    const img = new Image(); img.src = LOGO_MARK; await img.decode();
+    const c = document.createElement("canvas"); c.width = c.height = 180; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 180, 180); g.drawImage(img, 0, 0, 180, 180);
+    const bin = atob(c.toDataURL("image/jpeg", 0.9).split(",")[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return { bytes: u, w: 180, h: 180 };
+  } catch (e) { return null; }
+}
+
+/* ----- Contenu du carnet : un ou plusieurs enfants ----- */
+async function buildCarnet(kids, o) {
+  const { Doc, W, H } = PDFK, M = 40, TOP = 80, BOT = 790;
+  const GREEN = [9, 81, 69], INK = [11, 59, 51], GREY = [85, 102, 95], LINE = [214, 226, 220], SOFT = [236, 244, 240], ORANGE = [234, 92, 10];
+  const doc = new Doc(), logo = await logoJpeg(); if (logo) doc.logo = logo;
+  const today = new Date().toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" });
+  const names = kids.map(k => k.firstName).join(", ");
+  doc.title = L2("PETIT PAS : carnet de santé", "PETIT PAS: health record") + " · " + names;
+  let y = TOP, firstPage = true, childName = "";
+  const header = () => {
+    if (logo) doc.img(M, 22, 30, 30);
+    doc.text(M + (logo ? 38 : 0), 43, "PETIT PAS", { size: 15, bold: true, color: GREEN });
+    doc.text(W - M, 43, childName || names, { size: 9.5, color: GREY, align: "right" });
+    doc.line(M, 60, W - M, 60, { w: 0.8, color: LINE });
+  };
+  const page = () => { doc.newPage(); header(); y = TOP; };
+  const need = h => { if (y + h > BOT) page(); };
+  const section = t => { need(46); y += 12; doc.text(M, y + 12, t, { size: 13, bold: true, color: GREEN }); y += 22; };
+  const empty = t => { need(24); doc.text(M, y + 10, t, { size: 10, color: GREY }); y += 22; };
+  const note = (t, size = 8.5) => { doc.wrap(t, W - 2 * M, size).forEach(l => { need(12); doc.text(M, y + 9, l, { size, color: GREY }); y += 11.5; }); y += 4; };
+  const table = (cols, rows) => {
+    const size = 9.5, lh = 12.5, total = W - 2 * M, sum = cols.reduce((a, c) => a + c.w, 0), k = total / sum, cw = cols.map(c => c.w * k);
+    const head = () => { doc.rect(M, y, total, 20, { fill: SOFT }); let x = M + 6; cols.forEach((c, i) => { doc.text(x, y + 13.5, c.h, { size: 8.5, bold: true, color: GREY }); x += cw[i]; }); y += 20; };
+    need(20 + 28); head();
+    rows.forEach(r => {
+      const cells = r.map((t, i) => doc.wrap(t, cw[i] - 10, size)), n = Math.max(...cells.map(c => c.length)), h = n * lh + 8;
+      if (y + h > BOT) { page(); head(); }
+      let x = M + 6; cells.forEach((ls, i) => { ls.forEach((l, j) => doc.text(x, y + 13 + j * lh, l, { size })); x += cw[i]; });
+      y += h; doc.line(M, y, W - M, y, { w: 0.4, color: LINE });
+    });
+    y += 4;
+  };
+  const d8 = d => { const x = parseD(d); return `${pad2(x.getDate())}/${pad2(x.getMonth() + 1)}/${String(x.getFullYear()).slice(2)}`; };
+  const ageAt = (c, d) => { const m = Math.max(0, monthsBetween(c.birthDate, parseD(d))); return m < 24 ? L2(`${m} mois`, `${m} mo`) : L2(`${Math.floor(m / 12)} ans${m % 12 ? " " + (m % 12) + " mois" : ""}`, `${Math.floor(m / 12)} y${m % 12 ? " " + (m % 12) + " mo" : ""}`); };
+  const chart = (x0, y0, w, h, pts, label, unit, color) => {
+    doc.rect(x0, y0, w, h, { stroke: LINE });
+    doc.text(x0 + 8, y0 + 14, `${label} (${unit})`, { size: 9, bold: true, color: INK });
+    if (pts.length < 2) { doc.text(x0 + w / 2, y0 + h / 2 + 4, L2("Pas assez de mesures", "Not enough measurements"), { size: 9, color: GREY, align: "center" }); return; }
+    const L = 34, R = 14, T = 26, B = 24, px = x0 + L, py = y0 + T, pw = w - L - R, ph = h - T - B;
+    const vs = pts.map(p => p.v), vmin = Math.min(...vs), vmax = Math.max(...vs), span = (vmax - vmin) || Math.max(vmax * 0.2, 1), step = niceStep(span / 3);
+    const lo = Math.max(0, Math.floor((vmin - span * 0.1) / step) * step); let hi = Math.ceil((vmax + span * 0.1) / step) * step; if (hi <= lo) hi = lo + step;
+    const t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = t => px + (t1 === t0 ? pw / 2 : (t - t0) / (t1 - t0) * pw), Y = v => py + (hi - v) / (hi - lo) * ph;
+    for (let v = lo; v <= hi + 1e-9; v += step) { doc.line(px, Y(v), px + pw, Y(v), { w: 0.4, color: LINE }); doc.text(px - 4, Y(v) + 3, nf(v, 1), { size: 7.5, color: GREY, align: "right" }); }
+    doc.poly(pts.map(p => [X(p.t), Y(p.v)]), { w: 1.6, color });
+    pts.forEach((p, i) => { doc.rect(X(p.t) - 2.2, Y(p.v) - 2.2, 4.4, 4.4, { fill: color }); if (i === 0 || i === pts.length - 1) doc.text(Math.min(Math.max(X(p.t), px + 8), px + pw - 8), Y(p.v) - 6, nf(p.v, unit === "kg" ? 2 : 1), { size: 8, bold: true, color: INK, align: "center" }); });
+    doc.text(px, y0 + h - 8, pts[0].d, { size: 7.5, color: GREY }); doc.text(px + pw, y0 + h - 8, pts[pts.length - 1].d, { size: 7.5, color: GREY, align: "right" });
+  };
+
+  kids.forEach((c, idx) => {
+    childName = c.firstName;
+    if (idx > 0) doc.newPage();
+    header(); y = TOP;
+    if (firstPage) { doc.text(M, y + 18, L2("Carnet de santé", "Health record"), { size: 24, bold: true, color: GREEN }); doc.text(M, y + 36, L2(`Créé le ${today}, à partir des informations saisies dans PETIT PAS.`, `Created on ${today} from the information entered in PETIT PAS.`), { size: 9.5, color: GREY }); y += 54; firstPage = false; }
+    const sexL = { F: L2("Fille", "Girl"), M: L2("Garçon", "Boy") }[c.sex] || L2("Non précisé", "Not specified");
+    doc.text(M, y + 18, c.firstName, { size: 20, bold: true, color: INK });
+    doc.text(M, y + 34, `${sexL} · ${L2(c.sex === "F" ? "née le" : c.sex === "M" ? "né le" : "né(e) le", "born on")} ${fmtFull(c.birthDate)} · ${ageLabel(c.birthDate)}`, { size: 10.5, color: GREY });
+    y += 46;
+    if (o.ident) {
+      const yn = v => ({ yes: L2("Oui", "Yes"), no: L2("Non", "No"), unknown: L2("Je ne sais pas", "Don't know") }[v] || "-"), ca = correctedAge(c);
+      const kv = [[L2("Né prématurément", "Born prematurely"), yn(c.premature)], [L2("Faible poids à la naissance", "Low birth weight"), yn(c.lowBirthWeight)], [L2("Poids à la naissance", "Birth weight"), c.birthWeight != null ? kg(c.birthWeight) : L2("Non renseigné", "Not given")], [L2("Taille à la naissance", "Birth length"), c.birthHeight != null ? cmf(c.birthHeight) : L2("Non renseignée", "Not given")]];
+      if (c.termWeeks) kv.push([L2("Terme de naissance", "Gestational age"), L2(`${c.termWeeks} semaines`, `${c.termWeeks} weeks`)]);
+      if (ca) kv.push([L2("Âge corrigé (indicatif)", "Corrected age (indicative)"), ca.label]);
+      const rows = Math.ceil(kv.length / 2), bh = rows * 24 + 14; need(bh + 10);
+      doc.rect(M, y, W - 2 * M, bh, { fill: SOFT });
+      kv.forEach(([k, v], i) => { const cx = M + 14 + (i % 2) * ((W - 2 * M) / 2), cy = y + 20 + Math.floor(i / 2) * 24; doc.text(cx, cy, k, { size: 8.5, color: GREY }); doc.text(cx, cy + 11, v, { size: 10.5, bold: true }); });
+      y += bh + 6;
+    }
+    if (o.growth) {
+      const ms = Repo.measurements(c.id);
+      section(L2("Croissance", "Growth"));
+      if (!ms.length) empty(L2("Aucune mesure enregistrée.", "No measurement recorded."));
+      else {
+        const wp = ms.filter(m => m.weight != null).map(m => ({ t: parseD(m.date).getTime(), v: m.weight, d: d8(m.date) })), hp = ms.filter(m => m.height != null).map(m => ({ t: parseD(m.date).getTime(), v: m.height, d: d8(m.date) }));
+        need(150); const cw2 = (W - 2 * M - 14) / 2;
+        chart(M, y, cw2, 140, wp, L2("Poids", "Weight"), "kg", GREEN); chart(M + cw2 + 14, y, cw2, 140, hp, L2("Taille", "Height"), "cm", ORANGE); y += 150;
+        table([{ h: L2("DATE", "DATE"), w: 95 }, { h: L2("ÂGE", "AGE"), w: 80 }, { h: L2("POIDS (KG)", "WEIGHT (KG)"), w: 75 }, { h: L2("TAILLE (CM)", "HEIGHT (CM)"), w: 75 }, { h: L2("NOTE", "NOTE"), w: 190 }],
+          [...ms].reverse().map(m => [fmtFull(m.date), ageAt(c, m.date), m.weight != null ? nf(m.weight, 2) : "-", m.height != null ? nf(m.height, 1) : "-", m.notes || ""]));
+      }
+    }
+    if (o.vax) {
+      section(L2("Vaccins", "Vaccines"));
+      table([{ h: L2("ÂGE", "AGE"), w: 120 }, { h: L2("VACCIN", "VACCINE"), w: 260 }, { h: L2("STATUT", "STATUS"), w: 135 }], VACCINES.map(v => [v.g, v.name, vaxStatus(c, v) === "done" ? L2("Effectué", "Done") : L2("Non indiqué", "Not marked")]));
+      note(L2("Calendrier indicatif du programme de vaccination du Togo. Seuls les vaccins que le parent a cochés sont indiqués comme effectués : référez-vous toujours au carnet de santé papier et aux conseils du centre de santé.", "Indicative schedule of Togo's vaccination programme. Only the vaccines ticked by the parent are shown as done: always refer to the paper health record and the health centre's advice."));
+    }
+    if (o.appt) {
+      section(L2("Rendez-vous", "Appointments"));
+      const ap = [...Repo.appointments(c.id)].sort((a, b) => a.date < b.date ? 1 : -1);
+      if (!ap.length) empty(L2("Aucun rendez-vous enregistré.", "No appointment recorded."));
+      else table([{ h: "DATE", w: 95 }, { h: L2("HEURE", "TIME"), w: 55 }, { h: L2("MOTIF", "REASON"), w: 190 }, { h: L2("LIEU", "PLACE"), w: 175 }], ap.map(a => [fmtFull(a.date), a.time ? fmtTime(a.time) : "", a.title || "", [a.location, a.notes].filter(Boolean).join(" · ")]));
+    }
+    if (o.obs) {
+      section(L2("Observations des parents", "Parents' observations"));
+      const ob = [...Repo.observations(c.id)].sort((a, b) => a.date < b.date ? 1 : -1);
+      if (!ob.length) empty(L2("Aucune observation enregistrée.", "No observation recorded."));
+      else table([{ h: "DATE", w: 95 }, { h: L2("OBSERVATION", "OBSERVATION"), w: 420 }], ob.map(x => [fmtFull(x.date), x.text]));
+    }
+  });
+  const n = doc.pages.length;
+  doc.pages.forEach((ops, i) => {
+    doc.p = ops;
+    doc.line(M, 806, W - M, 806, { w: 0.6, color: LINE });
+    doc.text(M, 820, L2("Informations saisies par le parent dans PETIT PAS : elles n'ont pas valeur de diagnostic. À montrer à un professionnel de santé.", "Information entered by the parent in PETIT PAS: it is not a diagnosis. To be shown to a health professional."), { size: 7.5, color: GREY });
+    doc.text(W - M, 820, `${i + 1} / ${n}`, { size: 8, color: GREY, align: "right" });
+  });
+  return doc.build();
+}
+
+const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+async function exportCarnet() {
+  const st = cnState(), kids = st.ids.map(id => Repo.child(id)).filter(Boolean);
+  if (!kids.length || !Object.values(st.sec).some(Boolean)) return toast(L2("Choisissez au moins un enfant et un contenu.", "Choose at least one child and one section."));
+  toast(L2("Création du PDF…", "Creating the PDF…"), 2500);
+  try {
+    const bytes = await buildCarnet(kids, st.sec), blob = new Blob([bytes], { type: "application/pdf" });
+    const name = `PETIT-PAS_${LANG === "en" ? "health-record" : "carnet-de-sante"}_${kids.length === 1 ? slug(kids[0].firstName) : L2("enfants", "children")}_${todayISO()}.pdf`;
+    if (UI.pdf && UI.pdf.url) URL.revokeObjectURL(UI.pdf.url);
+    const url = URL.createObjectURL(blob); UI.pdf = { url, name, blob };
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "application/pdf" })] }));
+    openSheet(`<h2>${L2("Votre carnet est prêt", "Your health record is ready")}</h2><p class="muted">${esc(name)}</p><p class="small">${L2("Il a été enregistré sur votre appareil (dossier Téléchargements). Si rien ne s'est passé, touchez « Ouvrir le PDF ».", "It was saved on your device (Downloads folder). If nothing happened, tap “Open the PDF”.")}</p><a class="btn" href="${url}" target="_blank" rel="noopener" download="${esc(name)}">${ic("download")}${L2("Ouvrir le PDF", "Open the PDF")}</a>${canShare ? `<button class="btn secondary" data-act="share-pdf">${ic("share")}${L2("Partager", "Share")}</button>` : ""}<button class="btn ghost" data-act="sheet-close">${L2("Fermer", "Close")}</button><div class="notice">${ic("shield")}<span>${L2("Ce fichier contient des informations personnelles sur votre enfant. Ne le partagez qu'avec des personnes de confiance.", "This file contains personal information about your child. Only share it with people you trust.")}</span></div>`);
+    log("carnet_pdf");
+  } catch (e) { console.error(e); toast(L2("Le PDF n'a pas pu être créé.", "The PDF could not be created.")); }
+}
+
+/* ----- Écran « Carnet de santé » ----- */
+function cnState() {
+  const kids = Repo.children();
+  if (!UI.cn || UI.cn.uid !== uidNow() || UI.cn.n !== kids.length) UI.cn = { uid: uidNow(), n: kids.length, ids: kids.map(k => k.id), sec: { ident: true, growth: true, vax: true, appt: true, obs: true } };
+  UI.cn.ids = UI.cn.ids.filter(id => kids.some(k => k.id === id));
+  return UI.cn;
+}
+function vCarnet() {
+  const kids = Repo.children();
+  if (!kids.length) return `<div class="page">${header(L2("Carnet de santé", "Health record"))}<div class="pad stack"><div class="card stack" style="text-align:center;align-items:center"><span style="font-size:2.2rem" aria-hidden="true">📄</span><h2>${L2("Ajoutez d'abord votre enfant", "Add your child first")}</h2><p class="muted">${L2("Le carnet se remplit avec ses mesures, ses vaccins et ses rendez-vous.", "The record is filled with their measurements, vaccines and appointments.")}</p><button class="btn" data-go="add-child">${ic("plus")}${L2("Ajouter un enfant", "Add a child")}</button></div></div></div>`;
+  const st = cnState(), secs = [["ident", L2("Identité et naissance", "Identity and birth")], ["growth", L2("Croissance (poids et taille)", "Growth (weight and height)")], ["vax", L2("Vaccins", "Vaccines")], ["appt", L2("Rendez-vous", "Appointments")], ["obs", L2("Observations", "Observations")]];
+  const ok = st.ids.length > 0 && Object.values(st.sec).some(Boolean);
+  const tick = (act, attrs, on, label, sub = "") => `<button class="mini-check" data-act="${act}" ${attrs} aria-pressed="${on}"><span class="box">${ic("check")}</span><span class="grow"><b>${label}</b>${sub ? `<br><span class="small muted">${sub}</span>` : ""}</span></button>`;
+  return `<div class="page">${header(L2("Carnet de santé", "Health record"))}<div class="pad stack" style="gap:16px">
+  <p class="muted">${L2("Téléchargez en PDF les informations de santé de votre enfant. Vous pourrez les garder, les imprimer ou les montrer à un professionnel de santé.", "Download your child's health information as a PDF. You can keep it, print it or show it to a health professional.")}</p>
+  <section class="card stack-s"><h2>${kids.length > 1 ? L2("Quels enfants ?", "Which children?") : L2("Enfant", "Child")}</h2>${kids.map(k => tick("cn-kid", `data-id="${k.id}"`, st.ids.includes(k.id), esc(k.firstName), ageLabel(k.birthDate))).join("")}</section>
+  <section class="card stack-s"><h2>${L2("Que mettre dans le PDF ?", "What to include?")}</h2>${secs.map(([k, l]) => tick("cn-sec", `data-k="${k}"`, st.sec[k], l)).join("")}</section>
+  <button class="btn" data-act="cn-dl" ${ok ? "" : "disabled"}>${ic("download")}${L2("Télécharger le PDF", "Download the PDF")}${st.ids.length > 1 ? ` (${st.ids.length})` : ""}</button>
+  <div class="notice teal">${ic("info")}<span>${L2(`Le PDF est écrit en ${LANG === "en" ? "anglais" : "français"} (la langue de l'application). Il ne contient que ce que vous avez saisi : il n'a pas valeur de diagnostic.`, `The PDF is written in ${LANG === "en" ? "English" : "French"} (the app's language). It only contains what you entered: it is not a diagnosis.`)}</span></div>
+  <div class="notice">${ic("shield")}<span>${L2("Il contient des informations personnelles : ne le partagez qu'avec des personnes de confiance.", "It contains personal information: only share it with people you trust.")}</span></div>
+  </div></div>`;
+}
+
+/* =====================================================================
+   VOIX : parler à l'assistant (dictée) · réponse lue à voix haute · « près de chez moi »
+   ===================================================================== */
+const SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
+const Voice = {
+  ok: !!SRc, on: false, rec: null, text: "", err: "",
+  status(msg, bad) { const el = $("#mic-status"); if (el) { el.textContent = msg; el.classList.toggle("bad", !!bad); } },
+  paint() {
+    const b = $("#ask-mic"); if (!b) return;
+    b.classList.toggle("on", this.on); b.setAttribute("aria-pressed", this.on);
+    b.setAttribute("aria-label", this.on ? L2("Arrêter l'enregistrement", "Stop recording") : L2("Parler à l'assistant", "Speak to the assistant"));
+    const l = $("#mic-label"); if (l) l.textContent = this.on ? L2("Je vous écoute… touchez pour arrêter", "Listening… tap to stop") : L2("Parler à l'assistant", "Speak to the assistant");
+  },
+  cancel() { if (this.rec && this.on) { this.text = ""; try { this.rec.abort(); } catch (e) { } } this.on = false; },
+  begin() {
+    if (!this.ok) return toast(L2("La dictée n'est pas disponible sur ce navigateur. Utilisez le micro du clavier de votre téléphone.", "Dictation is not available in this browser. Use your phone keyboard's microphone."), 6000);
+    if (this.on) { try { this.rec.stop(); } catch (e) { } return; }
+    Speak.stop(true);
+    const r = new SRc(); this.rec = r; this.text = ""; this.err = "";
+    r.lang = LANG === "en" ? "en-US" : "fr-FR"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onstart = () => { this.on = true; this.paint(); this.status(L2("Parlez maintenant…", "Speak now…")); };
+    r.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; this.text = t.trim(); const q = $("#ask-q"); if (q) q.value = this.text; };
+    r.onerror = e => { this.err = (e && e.error) || "error"; };
+    r.onend = () => {
+      const was = this.on; this.on = false; this.paint(); const q = (this.text || "").trim(), err = this.err; this.text = "";
+      if (!was && !q && !err) return;
+      if (err && !q) {
+        const m = { "not-allowed": L2("Le micro est refusé. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.", "The microphone is blocked. Allow it in the browser settings, or type your question."), "service-not-allowed": L2("Le micro est refusé. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.", "The microphone is blocked. Allow it in the browser settings, or type your question."), network: L2("Pas de connexion : la dictée a besoin d'Internet. Écrivez votre question.", "No connection: dictation needs the Internet. Type your question."), "audio-capture": L2("Aucun micro détecté sur cet appareil.", "No microphone found on this device."), "no-speech": L2("Je n'ai rien entendu. Touchez le micro et réessayez.", "I didn't hear anything. Tap the mic and try again.") }[err] || L2("La dictée n'a pas fonctionné. Écrivez votre question.", "Dictation did not work. Type your question.");
+        return this.status(m, true);
+      }
+      if (!q) return this.status(L2("Je n'ai rien entendu. Touchez le micro et réessayez.", "I didn't hear anything. Tap the mic and try again."), true);
+      this.status(L2("Question comprise : « ", "Understood: “") + q + L2(" »", "”"));
+      UI.speakNext = true; const f = $("form[data-form=ask]"); if (f) { const t = $("#ask-q", f); if (t) t.value = q; askSubmit(f); }
+    };
+    try { r.start(); } catch (e) { this.status(L2("Impossible de démarrer le micro.", "Could not start the microphone."), true); }
+  },
+};
+function micRow() {
+  if (!Voice.ok) return `<div class="notice teal">${ic("info")}<span>${L2("Astuce : appuyez sur le micro du clavier de votre téléphone pour dicter votre question.", "Tip: tap your phone keyboard's microphone to dictate your question.")}</span></div>`;
+  return `<div class="microw"><button type="button" class="micbtn" id="ask-mic" data-act="mic" aria-pressed="false" aria-label="${L2("Parler à l'assistant", "Speak to the assistant")}">${ic("mic")}</button><div class="grow"><b id="mic-label">${L2("Parler à l'assistant", "Speak to the assistant")}</b><span class="small muted" id="mic-status" role="status">${L2("Touchez le micro, posez votre question : la réponse s'affiche et se lit à voix haute.", "Tap the mic and ask your question: the answer appears and is read aloud.")}</span></div></div>`;
+}
+function openMicConsent() {
+  openSheet(`<h2>${L2("Parler à l'assistant ?", "Speak to the assistant?")}</h2><p class="muted">${L2("Pour transformer votre voix en texte, votre téléphone envoie le son au service de reconnaissance vocale de son navigateur. Cela demande donc Internet.", "To turn your voice into text, your phone sends the sound to its browser's speech recognition service. This needs the Internet.")}</p><div class="article"><ul><li><span>${L2("PETIT PAS n'enregistre pas et ne garde pas votre voix.", "PETIT PAS does not record or keep your voice.")}</span></li><li><span>${L2("Le micro ne s'active que lorsque vous touchez le bouton.", "The microphone only turns on when you tap the button.")}</span></li><li><span>${L2("Ne dites pas le nom de votre enfant ni votre numéro de téléphone.", "Do not say your child's name or your phone number.")}</span></li></ul></div><button class="btn" data-act="mic-yes">${ic("mic")}${L2("Autoriser le micro", "Allow the microphone")}</button><button class="btn secondary" data-act="mic-no">${L2("Non merci, j'écris", "No thanks, I'll type")}</button>`);
+}
+function afterAnswer() {
+  const on = UI.speakNext || S.settings.autoSpeak; UI.speakNext = false;
+  if (!on || !Speak.ok) return;
+  const i = UI.chat.length - 1, m = UI.chat[i]; if (!m || m.role !== "bot") return;
+  const b = document.querySelector(`.speakbtn[data-sid="b:${i}"]`); if (!b) return;
+  Speak.say("b:" + i, speechTextFor("b:" + i, b));
+}
+/* « Donne-moi les hôpitaux près de chez moi » : reconnu avant toute recherche */
+const NEAR_RE = /pres de|proche|autour|a cote|chez moi|pres d'ici|dans ma ville|ma position|nearby|near me|near by|nearest|closest|around me|close to me|next to me/;
+const PLACE_RE = [[/hopital|hopitaux|\bchu\b|\bchr\b|hospital|clinique|clinic|centre de sante|dispensaire|health cent|medical cent/, "centre"], [/pharmacie|pharmacy|chemist/, "pharmacie"], [/urgence|emergenc|ambulance/, "urgence"], [/pediatre|pediatri|paediatr/, "pediatre"], [/creche|garderie|day-?care|nursery/, "creche"], [/\bong\b|association|\bngo\b/, "ong"]];
+const NEARLBL = { centre: ["centres de santé et hôpitaux", "health centres and hospitals"], pharmacie: ["pharmacies", "pharmacies"], urgence: ["services d'urgences", "emergency departments"], pediatre: ["pédiatries", "paediatric services"], creche: ["crèches", "day-care centres"], ong: ["ONG et soutien social", "NGOs and social support"] };
+const MAPQ_EN = { centre: "hospital", pharmacie: "pharmacy", pediatre: "paediatrician", urgence: "emergency hospital", creche: "day care", ong: "NGO children" };
+function nearIntent(q) {
+  const t = normTxt(q);
+  if (!NEAR_RE.test(t) && !/(donne|montre|liste|trouve|show|list|find).*(hopita|pharmac|cliniq|urgence|hospital|clinic|emergenc)/.test(t)) return null;
+  for (const [re, cat] of PLACE_RE) if (re.test(t)) return cat;
+  return null;
+}
+const nearText = cat => L2(`Je peux vous montrer les ${NEARLBL[cat][0]} de la liste, ou les chercher sur la carte. Pour trouver ceux qui sont près de vous, j'ai besoin de votre accord pour utiliser votre position, une seule fois.`, `I can show you the ${NEARLBL[cat][1]} in the list, or search for them on the map. To find those near you, I need your permission to use your location, just once.`);
+const nearButtons = cat => {
+  const q = LANG === "en" ? `${MAPQ_EN[cat]} near me` : `${MAPQ[cat]} près de moi`;
+  return `<div class="links"><button class="btn sm" data-act="near-assist" data-cat="${cat}">${ic("pin")}${L2("Ceux près de moi (ma position)", "Those near me (my location)")}</button><button class="btn sm soft" data-act="near-list" data-cat="${cat}">${L2("Voir la liste", "See the list")}</button>${Net.online ? `<a class="btn sm soft" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic("ext")}${L2("Chercher sur la carte", "Search on the map")}</a>` : ""}</div>`;
+};
+
+/* =====================================================================
    ROUTES + RENDU
    ===================================================================== */
 const ROUTES = {
@@ -2663,7 +3085,7 @@ const ROUTES = {
   services: { render: vServices, tab: "services", reactive: true, auth: true, onShow: () => mark("services") },
   tips: { render: vTips, tab: "inherit", reactive: true, auth: true }, content: { render: vContent, tab: "inherit", reactive: true, auth: true }, offline: { render: vOffline, tab: "inherit", reactive: true, auth: true },
   profile: { render: vProfile, tab: "profile", auth: true }, notif: { render: vNotif, tab: "inherit", auth: true }, language: { render: vLanguage, tab: "inherit", auth: true },
-  nutrition: { render: vNutrition, tab: "inherit", auth: true }, protection: { render: vProtection, tab: "inherit", auth: true }, firstaid: { render: vFirstAid, tab: "inherit", auth: true }, ask: { render: vAsk, tab: "inherit", auth: true }, mydata: { render: vMyData, tab: "inherit", auth: true }, policy: { render: vPolicy, tab: "inherit" }, consent: { render: vConsent, tab: "inherit", auth: true }, demo: { render: vDemo, tab: "inherit", auth: true },
+  carnet: { render: vCarnet, tab: "inherit", auth: true }, nutrition: { render: vNutrition, tab: "inherit", auth: true }, protection: { render: vProtection, tab: "inherit", auth: true }, firstaid: { render: vFirstAid, tab: "inherit", auth: true }, ask: { render: vAsk, tab: "inherit", auth: true }, mydata: { render: vMyData, tab: "inherit", auth: true }, policy: { render: vPolicy, tab: "inherit" }, consent: { render: vConsent, tab: "inherit", auth: true }, demo: { render: vDemo, tab: "inherit", auth: true },
 };
 function render(keep) {
   const e = cur(), def = ROUTES[e.name], authed = !!Repo.me();
@@ -2675,6 +3097,7 @@ function render(keep) {
   tb.hidden = !show;
   if (show) tb.innerHTML = trHTML(TABS.map(t => `<button class="tab" data-act="tab" data-id="${t.root}" aria-current="${e.tab === t.id ? "page" : "false"}"><span class="tab-ico">${ic(t.icon)}</span><span>${t.label}</span></button>`).join(""));
   paintNetBar();
+  if (!keep) { Speak.stop(true); Voice.cancel(); }
   scr.dataset.route = e.name; document.documentElement.classList.toggle("authed", authed); if (isPC()) renderSide();   /* repères pour la mise en page PC */
   if (keep) scr.scrollTop = top; else { scr.scrollTop = 0; const h = $("h1[tabindex]", scr); if (h && e.name !== "splash") h.focus({ preventScroll: true }); }
   def.onShow && def.onShow();
@@ -2793,7 +3216,20 @@ const A = {
   "set-lang": el => setLang(el.dataset.l),
   back, "close-sheet": closeSheet, "sheet-bg": (el, e) => { if (e.target === el) closeSheet(); },
   tab: el => go(el.dataset.id, {}, { reset: true }),
-  "pc-go": el => go(el.dataset.r, {}, { reset: true }),
+  "pc-go": el => { if (el.dataset.r === "carnet") UI.cn = null; go(el.dataset.r, {}, { reset: true }); },
+  "open-carnet"(el) { UI.cn = null; const st = cnState(); if (el.dataset.id) st.ids = [el.dataset.id]; go("carnet"); },
+  "cn-kid"(el) { const st = cnState(), i = st.ids.indexOf(el.dataset.id); if (i >= 0) st.ids.splice(i, 1); else st.ids.push(el.dataset.id); render(true); },
+  "cn-sec"(el) { const st = cnState(); st.sec[el.dataset.k] = !st.sec[el.dataset.k]; render(true); },
+  "cn-dl": () => exportCarnet(),
+  "share-pdf"() { if (UI.pdf) navigator.share({ files: [new File([UI.pdf.blob], UI.pdf.name, { type: "application/pdf" })], title: "PETIT PAS" }).catch(() => { }); },
+  mic() { if (S.settings.micOk !== true) return openMicConsent(); Voice.begin(); },
+  "mic-yes"() { S.settings.micOk = true; save(); closeSheet(); Voice.begin(); },
+  "mic-no"() { S.settings.micOk = false; save(); closeSheet(); toast(L2("D'accord. Vous pouvez écrire votre question.", "OK. You can type your question.")); },
+  "near-list"(el) { UI.svcCat = el.dataset.cat; UI.svcCity = ""; go("services"); },
+  "near-assist"(el) { UI.svcCat = el.dataset.cat; UI.svcCity = ""; go("services"); A["ask-geo"](); },
+  "toggle-theme"() { setTheme(themeEff() === "dark" ? "light" : "dark"); },
+  "set-theme"(el) { setTheme(el.dataset.v); },
+  speak(el) { const id = el.dataset.sid; if (Speak.on === id) return Speak.stop(); Speak.say(id, speechTextFor(id, el)); },
   "skip-splash": leaveSplash,
   async "demo-login"() { await loadDemo(); toast("Profil de démonstration chargé (données fictives)."); go("home", {}, { reset: true }); },
   async "demo-load"() { await loadDemo(); toast("Patricia & Amel chargés (données fictives)."); go("home", {}, { reset: true }); },
@@ -2838,14 +3274,14 @@ const A = {
   "svc-cat"(el) { UI.svcCat = el.dataset.id; if (["centre", "pharmacie"].includes(UI.svcCat)) mark("find"); render(true); },
   call(el) {
     const s = svcById(el.dataset.id); mark("find");
-    if (s.userId) return openSheet(`<h2>${esc(s.name)}</h2><span class="badge ok" style="align-self:flex-start">Ajoutée par moi · non vérifiée</span><div class="card flat"><p class="small muted">Numéro saisi par vous</p><p style="font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums">${esc(s.phone)}</p></div><div class="notice">${ic("alert")}<span>PETIT PAS n'a pas vérifié ce numéro.</span></div><a class="btn" href="tel:${esc(String(s.phone).replace(/[^\d+]/g, ""))}">${ic("phone")}Appeler ce numéro</a><button class="btn secondary" data-act="close-sheet">Fermer</button>`);
-    openSheet(`<h2>${esc(s.name)}</h2><span class="badge warn" style="align-self:flex-start">Démo · non vérifié</span><div class="card flat"><p class="small muted">Numéro de démonstration</p><p style="font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums">${s.phone}</p></div><div class="notice">${ic("alert")}<span>Données de démonstration — à vérifier avant utilisation. Ce numéro est fictif : ne le composez pas.</span></div><button class="btn" data-act="sim-call">${ic("phone")}Appeler (simulation)</button><button class="btn secondary" data-act="close-sheet">Fermer</button>`);
+    const num = String(s.phone || "").replace(/[^\d+]/g, "");
+    if (!num) return toast("Numéro non disponible : renseignez-vous sur place.");
+    openSheet(`<h2>${esc(s.name)}</h2>${s.userId ? `<span class="badge ok" style="align-self:flex-start">Ajoutée par moi · non vérifiée</span>` : `<span class="badge warn" style="align-self:flex-start">Numéro d'un annuaire · non vérifié</span>`}<div class="card flat"><p style="font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums">${esc(s.phone)}</p>${s.source ? `<p class="small muted" style="margin-top:6px">Source : <a href="${esc(s.source.url)}" target="_blank" rel="noopener noreferrer">${esc(s.source.label)}</a></p>` : ""}</div><div class="notice">${ic("alert")}<span>PETIT PAS n'a pas vérifié ce numéro. Confirmez-le avant de vous y fier. En urgence, appelez le 118 ou rendez-vous aux urgences.</span></div><a class="btn" href="tel:${esc(num)}">${ic("phone")}Appeler ce numéro</a><button class="btn secondary" data-act="close-sheet">Fermer</button>`);
   },
-  "sim-call"() { closeSheet(); toast("Appel simulé : aucun numéro réel n'est composé."); },
   route(el) {
     const s = svcById(el.dataset.id); mark("find");
-    const mine = !!s.userId, q = s.lat != null ? `${s.lat},${s.lng}` : s.location + ", Togo";
-    openSheet(`<h2>Itinéraire</h2><div class="card flat"><b>${esc(s.name)}</b><p class="small muted">${esc(s.location)}</p>${s.openingHours ? `<p class="small">${esc(s.openingHours)}</p>` : ""}</div><p class="muted small">Dans la version réelle, ce bouton ouvre votre application de cartes avec l'adresse vérifiée de l'établissement.</p>${Net.online ? `<a class="btn soft" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic("ext")}${s.lat != null ? "Ouvrir dans Maps" : "Ouvrir le quartier dans Maps"}</a>` : `<div class="notice">${ic("wifioff")}<span>Hors connexion : l'ouverture d'une carte nécessite Internet. L'adresse ci-dessus reste enregistrée.</span></div>`}<div class="notice">${ic("alert")}<span>${mine ? "Fiche ajoutée par vous : non vérifiée." : "Établissement de démonstration — à vérifier avant utilisation."}</span></div><button class="btn secondary" data-act="close-sheet">Fermer</button>`);
+    const mine = !!s.userId, q = s.lat != null ? `${s.lat},${s.lng}` : (s.name + ", " + s.location + ", Togo");
+    openSheet(`<h2>Itinéraire</h2><div class="card flat"><b>${esc(s.name)}</b><p class="small muted">${esc(s.location)}</p>${s.openingHours ? `<p class="small">${esc(s.openingHours)}</p>` : ""}</div>${Net.online ? `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic("ext")}Ouvrir dans l'application de cartes</a>` : `<div class="notice">${ic("wifioff")}<span>Hors connexion : l'ouverture d'une carte nécessite Internet. L'adresse ci-dessus reste enregistrée.</span></div>`}<div class="notice">${ic("alert")}<span>${mine ? "Fiche ajoutée par vous : non vérifiée." : "Vérifiez l'adresse et les horaires avant de vous déplacer."}</span></div><button class="btn secondary" data-act="close-sheet">Fermer</button>`);
   },
   /* --- « Près de moi » : l'accès à la position est demandé à chaque fois ; rien n'est enregistré, seule la ville la plus proche est retenue --- */
   "ask-geo"() {
@@ -2867,10 +3303,10 @@ const A = {
   "ask-sugg"(el) { const t = $("#ask-q"); if (t) { t.value = el.dataset.q; t.focus(); } },
   "ask-stop"() { if (AI.ctl) AI.ctl.abort(); },
   "ai-consent"() { openAiConsent(); },
-  "ai-yes"() { S.settings.aiOk = true; save(); closeSheet(); const p = AI.pending; AI.pending = null; if (p) answerQuestion(p.q, p.share); else render(true); },
-  "ai-no"() { S.settings.aiOk = false; save(); closeSheet(); const p = AI.pending; AI.pending = null; if (p) answerQuestion(p.q, p.share); else render(true); },
+  "ai-yes"() { S.settings.aiOk = true; save(); closeSheet(); const p = AI.pending; AI.pending = null; if (p) answerQuestion(p.q, p.share).then(afterAnswer); else render(true); },
+  "ai-no"() { S.settings.aiOk = false; save(); closeSheet(); const p = AI.pending; AI.pending = null; if (p) answerQuestion(p.q, p.share).then(afterAnswer); else render(true); },
   "ask-go-creche"() { UI.svcCat = "creche"; go("services", {}, { reset: true }); },
-  "call-urgence"() { openSheet(`<h2>Appeler les urgences</h2><div class="notice coral">${ic("alert")}<span>Ces numéros viennent de sites et d'annuaires, pour la plupart non officiels : à vérifier avant le déploiement. En cas d'urgence, appelez le premier numéro qui répond.</span></div>${EMERGENCY.map(emergRow).join("")}<button class="btn secondary" data-act="close-sheet">Fermer</button>`); },
+  "call-urgence"() { openSheet(`<h2>Appeler les urgences</h2><div class="notice coral">${ic("alert")}<span>En cas d'urgence, appelez le premier numéro qui répond. Numéros cités par des sources publiques.</span></div>${EMERGENCY.map(emergRow).join("")}<div class="notice">${ic("info")}<span>${EMERG_NOTE}</span></div><button class="btn secondary" data-act="close-sheet">Fermer</button>`); },
   "nut-age"(el) { UI.nutAge = el.dataset.id; render(true); },
   "nut-tips"() { UI.tipCat = "Nutrition"; go("tips"); },
   "go-ong"() { UI.svcCat = "ong"; go("services", {}, { reset: true }); },
@@ -2905,7 +3341,7 @@ document.addEventListener("input", e => {
   if (t.dataset && t.dataset.live === "svc-city") { UI.svcCity = t.value; $("#svc-list").innerHTML = trHTML(svcSections()); }
   if (t.dataset && t.dataset.live === "svc-q") { UI.svcQ = t.value; $("#svc-list").innerHTML = trHTML(svcSections()); }
 });
-document.addEventListener("change", e => { const f = e.target.closest && e.target.closest("form[data-form='child']"); if (f) careHint(f); });
+document.addEventListener("change", e => { if (e.target.id === "ask-speak") { S.settings.autoSpeak = e.target.checked; save(); } const f = e.target.closest && e.target.closest("form[data-form='child']"); if (f) careHint(f); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && UI.sheet) closeSheet(); });
 /* ---------- Réseau réel de l'appareil ---------- */
 window.addEventListener("offline", () => setOnline(false));
@@ -2935,7 +3371,7 @@ if (PWA) {
 
 /* ---------- Démarrage ---------- */
 document.documentElement.classList.toggle("big", !!S.settings.big);
-renderSide(); render();
+applyTheme(); renderSide(); render();
 try { matchMedia("(min-width:900px)").addEventListener("change", () => { renderSide(); render(true); }); } catch (e) { }
 document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details.pcdemo")) UI.pcDemo = e.target.open; }, true);
 if (navigator.onLine === false) setOnline(false);
