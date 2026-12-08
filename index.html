@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0F1C1B" media="(prefers-color-scheme: dark)">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>window.PETITPAS_CONFIG = { assistantUrl: "" };  /* adresse du serveur de l'assistant : voir assistant-worker/GUIDE.md */</script>
+<script src="config.js"></script>
 <title>PETIT PAS</title>
 <meta name="description" content="Prototype MVP de PETIT PAS, application d'accompagnement des parents d'enfants de 0 à 6 ans au Togo.">
 <style>
@@ -1664,6 +1665,7 @@ EN.pat.push(
 
 /* ---------- Anglais : version finale (données réelles, carnet, audio) ---------- */
 Object.assign(EN.dict, {
+  "L'assistant en ligne n'est pas encore relié à une IA dans cette version : il répond seulement avec les fiches de l'application, même hors connexion.": "The online assistant is not yet connected to an AI in this version: it only answers with the app's sheets, even offline.",
   /* vaccins */
   "Calendrier du programme de vaccination du Togo (indicatif).": "Togo vaccination programme schedule (indicative).",
   "D'après les documents du PEV et de l'UNICEF. Référez-vous toujours au carnet de santé de votre enfant et aux conseils de votre professionnel de santé.": "Based on EPI and UNICEF documents. Always refer to your child's health record and your health professional's advice.",
@@ -2615,7 +2617,7 @@ function paintChat(live) { const el = $("#chat"); if (!el) return; el.innerHTML 
 const SUGGEST = ["Mon bébé s'étouffe, que faire ?", "Mon bébé a le nez bouché", "Comment aider mon bébé à dormir ?", "Quand commencer les bouillies ?", "Où trouver une crèche communautaire ?"];
 function vAsk() {
   const c = Repo.active(), left = askLeft();
-  const note = AI.state === "none" ? (PWA ? "L'assistant en ligne n'est pas encore relié à une IA dans cette version de l'application. La recherche dans les fiches fonctionne, même hors connexion." : "L'assistant en ligne n'est pas disponible ici. La recherche dans les fiches fonctionne, même hors connexion.") : "";
+  const note = AI.state === "none" ? "L'assistant en ligne n'est pas encore relié à une IA dans cette version : il répond seulement avec les fiches de l'application, même hors connexion." : "";
   return `<div class="page">${header("Poser une question", { right: netChip() })}<div class="pad stack" style="gap:14px">
   <div class="notice teal">${ic("info")}<span>Posez une question de temps en temps. Les réponses sont générales : pas de diagnostic, et elles ne remplacent pas un professionnel de santé.</span></div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm danger" data-go="firstaid">${ic("heart")}Premiers secours</button><button class="btn sm secondary" data-act="call-urgence">${ic("phone")}Urgences</button></div>
@@ -2634,7 +2636,7 @@ function vAsk() {
 }
 const aiReady = () => !!AI.fn && Net.online && askLeft() > 0 && S.settings.aiOk !== false;
 function localReason() {
-  if (!AI.fn) return PWA ? "L'assistant en ligne n'est pas encore relié à une IA dans cette version." : "L'assistant en ligne n'est pas disponible ici.";
+  if (!AI.fn) return "L'assistant en ligne n'est pas encore relié à une IA dans cette version.";
   if (!Net.online) return "Vous êtes hors connexion : l'assistant en ligne n'est pas disponible.";
   if (askLeft() <= 0) return `Vous avez atteint la limite de ${ASK_LIMIT} questions aujourd'hui. Revenez demain.`;
   if (S.settings.aiOk === false) return "Vous avez choisi de ne pas utiliser l'assistant en ligne.";
@@ -3009,6 +3011,18 @@ function vCarnet() {
    VOIX : parler à l'assistant (dictée) · réponse lue à voix haute · « près de chez moi »
    ===================================================================== */
 const SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Pourquoi le micro peut ne pas marcher : on le détecte et on l'explique en clair */
+function micIssue() {
+  let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  const ua = navigator.userAgent || "";
+  const tip = L2(" En attendant, touchez le micro du clavier de votre téléphone pour dicter.", " Meanwhile, tap your phone keyboard's microphone to dictate.");
+  if (!SRc) return { hard: true, msg: L2("Ce navigateur ne sait pas écouter la voix (c'est le cas de Firefox). Ouvrez l'application dans Chrome, Edge ou Safari.", "This browser cannot listen to speech (Firefox, for example). Open the app in Chrome, Edge or Safari.") + tip };
+  if (framed) return { hard: false, env: true, msg: L2("Cette page est affichée dans une fenêtre intégrée (par exemple dans Claude), qui bloque le micro. Ouvrez l'adresse de l'application directement dans Chrome ou Safari.", "This page is shown inside an embedded window (for example inside Claude), which blocks the microphone. Open the app's address directly in Chrome or Safari.") + tip };
+  if (/; wv\)|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly/i.test(ua)) return { hard: false, env: true, msg: L2("Vous êtes dans le navigateur intégré d'une application (WhatsApp, Facebook…), qui bloque souvent le micro. Ouvrez le lien dans Chrome ou Safari.", "You are in an app's built-in browser (WhatsApp, Facebook…), which often blocks the microphone. Open the link in Chrome or Safari.") + tip };
+  if (location.protocol === "file:") return { hard: false, env: true, msg: L2("Vous avez ouvert un fichier enregistré sur le téléphone : le micro y est souvent bloqué. Ouvrez plutôt l'adresse web de l'application (https://…) dans Chrome.", "You opened a file saved on the phone: the microphone is often blocked there. Open the app's web address (https://…) in Chrome instead.") + tip };
+  if (window.isSecureContext === false) return { hard: false, env: true, msg: L2("Le micro ne fonctionne qu'avec une adresse sécurisée (https://).", "The microphone only works with a secure address (https://).") + tip };
+  return null;
+}
 const Voice = {
   ok: !!SRc, on: false, rec: null, text: "", err: "",
   status(msg, bad) { const el = $("#mic-status"); if (el) { el.textContent = msg; el.classList.toggle("bad", !!bad); } },
@@ -3020,7 +3034,7 @@ const Voice = {
   },
   cancel() { if (this.rec && this.on) { this.text = ""; try { this.rec.abort(); } catch (e) { } } this.on = false; },
   begin() {
-    if (!this.ok) return toast(L2("La dictée n'est pas disponible sur ce navigateur. Utilisez le micro du clavier de votre téléphone.", "Dictation is not available in this browser. Use your phone keyboard's microphone."), 6000);
+    if (!this.ok) { const i = micIssue(); return toast(i ? i.msg : L2("La dictée n'est pas disponible sur ce navigateur. Utilisez le micro du clavier de votre téléphone.", "Dictation is not available in this browser. Use your phone keyboard's microphone."), 8000); }
     if (this.on) { try { this.rec.stop(); } catch (e) { } return; }
     Speak.stop(true);
     const r = new SRc(); this.rec = r; this.text = ""; this.err = "";
@@ -3032,8 +3046,10 @@ const Voice = {
       const was = this.on; this.on = false; this.paint(); const q = (this.text || "").trim(), err = this.err; this.text = "";
       if (!was && !q && !err) return;
       if (err && !q) {
+        const env = micIssue(), kb = L2(" Astuce : le micro du clavier de votre téléphone marche aussi.", " Tip: your phone keyboard's microphone also works.");
+        if ((err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") && env && env.env) return this.status(env.msg, true);
         const m = { "not-allowed": L2("Le micro est refusé. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.", "The microphone is blocked. Allow it in the browser settings, or type your question."), "service-not-allowed": L2("Le micro est refusé. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.", "The microphone is blocked. Allow it in the browser settings, or type your question."), network: L2("Pas de connexion : la dictée a besoin d'Internet. Écrivez votre question.", "No connection: dictation needs the Internet. Type your question."), "audio-capture": L2("Aucun micro détecté sur cet appareil.", "No microphone found on this device."), "no-speech": L2("Je n'ai rien entendu. Touchez le micro et réessayez.", "I didn't hear anything. Tap the mic and try again.") }[err] || L2("La dictée n'a pas fonctionné. Écrivez votre question.", "Dictation did not work. Type your question.");
-        return this.status(m, true);
+        return this.status(err === "no-speech" ? m : m + kb, true);
       }
       if (!q) return this.status(L2("Je n'ai rien entendu. Touchez le micro et réessayez.", "I didn't hear anything. Tap the mic and try again."), true);
       this.status(L2("Question comprise : « ", "Understood: “") + q + L2(" »", "”"));
@@ -3043,8 +3059,9 @@ const Voice = {
   },
 };
 function micRow() {
-  if (!Voice.ok) return `<div class="notice teal">${ic("info")}<span>${L2("Astuce : appuyez sur le micro du clavier de votre téléphone pour dicter votre question.", "Tip: tap your phone keyboard's microphone to dictate your question.")}</span></div>`;
-  return `<div class="microw"><button type="button" class="micbtn" id="ask-mic" data-act="mic" aria-pressed="false" aria-label="${L2("Parler à l'assistant", "Speak to the assistant")}">${ic("mic")}</button><div class="grow"><b id="mic-label">${L2("Parler à l'assistant", "Speak to the assistant")}</b><span class="small muted" id="mic-status" role="status">${L2("Touchez le micro, posez votre question : la réponse s'affiche et se lit à voix haute.", "Tap the mic and ask your question: the answer appears and is read aloud.")}</span></div></div>`;
+  const iss = micIssue();
+  if (!Voice.ok) return `<div class="notice">${ic("info")}<span>${iss.msg}</span></div>`;
+  return (iss ? `<div class="notice">${ic("info")}<span>${iss.msg}</span></div>` : "") + `<div class="microw"><button type="button" class="micbtn" id="ask-mic" data-act="mic" aria-pressed="false" aria-label="${L2("Parler à l'assistant", "Speak to the assistant")}">${ic("mic")}</button><div class="grow"><b id="mic-label">${L2("Parler à l'assistant", "Speak to the assistant")}</b><span class="small muted" id="mic-status" role="status">${L2("Touchez le micro, posez votre question : la réponse s'affiche et se lit à voix haute.", "Tap the mic and ask your question: the answer appears and is read aloud.")}</span></div></div>`;
 }
 function openMicConsent() {
   openSheet(`<h2>${L2("Parler à l'assistant ?", "Speak to the assistant?")}</h2><p class="muted">${L2("Pour transformer votre voix en texte, votre téléphone envoie le son au service de reconnaissance vocale de son navigateur. Cela demande donc Internet.", "To turn your voice into text, your phone sends the sound to its browser's speech recognition service. This needs the Internet.")}</p><div class="article"><ul><li><span>${L2("PETIT PAS n'enregistre pas et ne garde pas votre voix.", "PETIT PAS does not record or keep your voice.")}</span></li><li><span>${L2("Le micro ne s'active que lorsque vous touchez le bouton.", "The microphone only turns on when you tap the button.")}</span></li><li><span>${L2("Ne dites pas le nom de votre enfant ni votre numéro de téléphone.", "Do not say your child's name or your phone number.")}</span></li></ul></div><button class="btn" data-act="mic-yes">${ic("mic")}${L2("Autoriser le micro", "Allow the microphone")}</button><button class="btn secondary" data-act="mic-no">${L2("Non merci, j'écris", "No thanks, I'll type")}</button>`);
